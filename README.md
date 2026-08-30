@@ -3,7 +3,7 @@
 ## Pre-requisites
 - NodeJS >= 20
 
-## Instalation
+## Installation
 1. Clone Repository ini: ```git clone https://github.com/Ikkaru/praktium_KP26.git```
 2. Masuk ke directory: ```cd ./praktikum_KP26```
 3. Install Package: ```npm install```
@@ -22,10 +22,14 @@ Penulisan dapat menggunakan formating yang disupport pada sebuah file markdown s
 <br>
 File tersebut secara otomatis akan terindek dan masuk ke dalam sidebar pada docusaurus.
 <br>
-Pada bagian awal file ditulis:
+Pada bagian awal file markdown terdapat metadata:
 ```
 ---
-sidebar_position: // Untuk mengatur urutan docs tersebut di dalam sidebar 
+sidebar_position: // Untuk mengatur urutan docs tersebut di dalam sidebar
+
+// Optional
+id: my-doc-id
+title: My document title 
 ---
 ```
 <br>

@@ -1,43 +1,33 @@
-# Website
+# Praktikum KP26 Docusaurus
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+## Pre-requisites
+- NodeJS >= 20
 
-## Installation
+## Instalation
+1. Clone Repository ini: ```git clone https://github.com/Ikkaru/praktium_KP26.git```
+2. Masuk ke directory: ```cd ./praktikum_KP26```
+3. Install Package: ```npm install```
+4. Buat Branch baru
+5. Tulis docs yang ingin dibuat
+6. Push ke remote repository github 
+7. Open pull request ke branch yang ingin di merge
 
-```bash
-npm install
+## Guide
+Materi terletak pada directory ```./docs/materi``` di dalamnya terdapat beberapa folder ```week``` yang digunakan untuk menulis materi perminggu.
+
+### How to write
+File ditulis dalam format markdown dengan ekstensi ```.mdx``` atau ```.md```.
+<br>
+Penulisan dapat menggunakan formating yang disupport pada sebuah file markdown seperti Heading, Code, dll.
+<br>
+File tersebut secara otomatis akan terindek dan masuk ke dalam sidebar pada docusaurus.
+<br>
+Pada bagian awal file ditulis:
 ```
-
-**Note**: feel free to use the package manager of your choice.
-
-## Local Development
-
-```bash
-npm run start
+---
+sidebar_position: // Untuk mengatur urutan docs tersebut di dalam sidebar 
+---
 ```
+<br>
+H1 atau Heading 1 otomatis akan menjadi judul dari docs tersebut
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
-
-## Build
-
-```bash
-npm run build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-## Deployment
-
-Using SSH:
-
-```bash
-USE_SSH=true npm run deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> npm run deploy
-```
-
-If you are using GitHub Pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.

@@ -1,23 +1,473 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
 
 .heroBanner {
-  padding: 4rem 0;
-  text-align: center;
   position: relative;
-  overflow: hidden;
+  padding: 4.5rem 0 4rem;
+  background-color: var(--ifm-background-color);
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+[data-theme='dark'] .heroBanner {
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+/* --- Container & Split Grid --- */
+.heroContainer {
+  position: relative;
+  z-index: 1;
+}
+
+.heroContent {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
 }
 
 @media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
+  .heroContent {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
   }
 }
 
-.buttons {
+/* --- Left Column: Text & Actions --- */
+.heroLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+@media screen and (max-width: 996px) {
+  .heroLeft {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+.heroTitle {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.25rem;
+  color: var(--ifm-heading-color);
+}
+
+@media screen and (max-width: 768px) {
+  .heroTitle {
+    font-size: 2.15rem;
+  }
+}
+
+.highlightText {
+  color: var(--ifm-color-primary);
+}
+
+.heroSubtitle {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 2rem;
+  max-width: 520px;
+}
+
+.heroButtons {
   display: flex;
   align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+
+@media screen and (max-width: 996px) {
+  .heroButtons {
+    justify-content: center;
+  }
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btnPrimary:hover {
+  transform: translateY(-2px);
+}
+
+.btnIcon {
+  font-family: var(--ifm-font-family-monospace);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.btnSecondary {
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.75rem 1.4rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.btnSecondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--ifm-color-primary);
+}
+
+/* Quick Terminal Command Bar */
+.terminalQuickBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+[data-theme='dark'] .terminalQuickBar {
+  background-color: #0d1117;
+  border-color: #30363d;
+  box-shadow: none;
+}
+
+.terminalPrompt {
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+  user-select: none;
+}
+
+.terminalCommand {
+  color: #24292f;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+[data-theme='dark'] .terminalCommand {
+  color: #c9d1d9;
+}
+
+.terminalTag {
+  background-color: rgba(46, 133, 85, 0.15);
+  color: var(--ifm-color-primary-darker);
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+[data-theme='dark'] .terminalTag {
+  background-color: rgba(37, 194, 160, 0.2);
+  color: var(--ifm-color-primary);
+}
+
+/* --- Right Column: Clean Code Editor Window --- */
+.heroRight {
+  position: relative;
+  display: flex;
   justify-content: center;
+}
+
+.codeEditor {
+  width: 100%;
+  max-width: 520px;
+  background-color: #ffffff;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  text-align: left;
+}
+
+[data-theme='dark'] .codeEditor {
+  background-color: #0d1117;
+  border-color: #30363d;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.editorHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background-color: #f6f8fa;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+[data-theme='dark'] .editorHeader {
+  background-color: #161b22;
+  border-bottom-color: #30363d;
+}
+
+.windowControls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.windowDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dotClose {
+  background-color: #ff5f56;
+}
+
+.dotMinimize {
+  background-color: #ffbd2e;
+}
+
+.dotExpand {
+  background-color: #27c93f;
+}
+
+.editorTabs {
+  display: flex;
+  align-items: center;
+}
+
+.activeTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  color: #24292f;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .activeTab {
+  background-color: #0d1117;
+  border-color: #30363d;
+  color: #e6edf3;
+}
+
+.fileIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  background-color: #00599c;
+  color: #ffffff;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.editorMeta {
+  font-size: 0.75rem;
+}
+
+.statusIndicator {
+  color: #1a7f37;
+  font-family: var(--ifm-font-family-monospace);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+[data-theme='dark'] .statusIndicator {
+  color: #3fb950;
+}
+
+/* Editor Body & Code */
+.editorBody {
+  display: flex;
+  padding: 1.15rem 1rem;
+  font-family: 'JetBrains Mono', 'Fira Code', var(--ifm-font-family-monospace), monospace;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  background-color: #ffffff;
+  overflow-x: auto;
+}
+
+[data-theme='dark'] .editorBody {
+  background-color: #0d1117;
+}
+
+.lineNumbers {
+  display: flex;
+  flex-direction: column;
+  padding-right: 1.1rem;
+  user-select: none;
+  color: #8c959f;
+  text-align: right;
+  border-right: 1px solid var(--ifm-color-emphasis-200);
+}
+
+[data-theme='dark'] .lineNumbers {
+  color: #484f58;
+  border-right-color: #21262d;
+}
+
+.codeSnippet {
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  background: transparent !important;
+  color: #24292f;
+  border: none;
+  white-space: pre;
+}
+
+[data-theme='dark'] .codeSnippet {
+  color: #c9d1d9;
+}
+
+.codeSnippet code {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  font-family: inherit;
+}
+
+/* Syntax Tokens */
+.tokenDirective {
+  color: #cf222e;
+}
+[data-theme='dark'] .tokenDirective {
+  color: #ff7b72;
+}
+
+.tokenString {
+  color: #0a3069;
+}
+[data-theme='dark'] .tokenString {
+  color: #a5d6ff;
+}
+
+.tokenKeyword {
+  color: #cf222e;
+}
+[data-theme='dark'] .tokenKeyword {
+  color: #ff7b72;
+}
+
+.tokenFunction {
+  color: #8250df;
+}
+[data-theme='dark'] .tokenFunction {
+  color: #d2a8ff;
+}
+
+.tokenComment {
+  color: #6e7781;
+  font-style: italic;
+}
+[data-theme='dark'] .tokenComment {
+  color: #8b949e;
+}
+
+.tokenNumber {
+  color: #0550ae;
+}
+[data-theme='dark'] .tokenNumber {
+  color: #79c0ff;
+}
+
+/* Console Drawer */
+.editorFooter {
+  background-color: #f6f8fa;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+  padding: 0.75rem 1rem 0.85rem;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.82rem;
+}
+
+[data-theme='dark'] .editorFooter {
+  background-color: #010409;
+  border-top-color: #21262d;
+}
+
+.consoleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.consoleTitle {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #57606a;
+}
+[data-theme='dark'] .consoleTitle {
+  color: #7d8590;
+}
+
+.consoleStatus {
+  font-size: 0.7rem;
+  color: #57606a;
+}
+[data-theme='dark'] .consoleStatus {
+  color: #484f58;
+}
+
+.consoleOutput {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.consoleLine {
+  color: #24292f;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+[data-theme='dark'] .consoleLine {
+  color: #8b949e;
+}
+
+.promptSign {
+  color: #1a7f37;
+  font-weight: 700;
+}
+[data-theme='dark'] .promptSign {
+  color: #3fb950;
+}
+
+.outputHighlight {
+  color: #0969da;
+  font-weight: 600;
+}
+[data-theme='dark'] .outputHighlight {
+  color: #58a6ff;
+}
+
+.cursor {
+  color: #1a7f37;
+  font-weight: 900;
+  animation: blink 1s infinite;
+}
+[data-theme='dark'] .cursor {
+  color: #3fb950;
+}
+
+@keyframes blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
 }

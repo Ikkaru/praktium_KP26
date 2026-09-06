@@ -10,3 +10,79 @@ Sebelum kita memulai praktikum, kita membutuhkan beberapa tools dan program yang
 - [Visual Studio Code](https://code.visualstudio.com/Download?_exp_download=fb315fc982)
 
 <small>*Penjelasan dan Proses instalasi akan dijelaskan pada materi</small>
+
+
+## Introduction
+Konsep Pemrograman tidak pernah tentang cara memprogram, namun tentang menyelesaikan masalah.
+Pemrograman hanyalah suatu alat yang dapat kita gunakan untuk menyelesaikan masalah.   
+
+**Lalu kenapa masih harus belajar Pemrograman di era AI ini?**
+
+Di Era Ai ini membuka banyak potensi baru untuk kreativitas, membuka peluang baru bagi kita untuk berinovasi. banyak hal yang dapat kita buat dalam waktu yang singkat.
+Namun disisi yang sama kita masih butuh untuk mengerti fundamentalnya, bagaimana hal tersebut bekerja.
+
+Ibaratkan seperti kalkulator. kalkulator modern sekarang sudah dapat melakukan perhitungan scientific dalam waktu yang sangat singkat.
+Namun, kita harus memahami Matematika untuk menggunakannya agar mengerti rumus apa yang harus dimasukkan, apa makna di balik angka yang dihasilkan, dan masalah apa yang sedang kita selesaikan.
+
+### The Building Block
+Secara sederhana, *basic building block* dari pemrograman dalam segala hal adalah gambar ini:
+
+```mermaid
+flowchart LR
+    A[Input] --> B[....] --> C[Output] 
+```
+
+Kita memberikan sebuah masukan (input), sebuah proses terjadi di dalamnya, dan menghasilkan keluaran (output).
+Prinsip fundamental inilah yang menjadi pondasi dasar dalam pemrograman yang menjadi landasan hampir seluruh teknologi hari ini, termasuk AI. Ketika kita menggunakan AI, kita memberikan sebuah input, kemudian diproses oleh LLM (Large Language Model), lalu menghasilkan respons output 
+
+Disinilah tugas kita sebagai programmer, **yaitu merancang dan membangun logika atau proses yang terjadi di antara input dan output tersebut.**
+
+### How to talk to computer
+Sebagai seorang programmer tentunya kita akan menggunakan sebuah komputer sebagai perantara antara input dan output tersebut.
+
+Lalu bagaimana caranya kita membuat komputer agar menerima input dan memprosesnya sedemikian rupa sehingga menghasilkan output yang diinginkan?
+Komputer tidak mengerti bahasa manusia, komputer memanipulasi aliran listrik untuk melakukan proses atau kalkulasi dan seperti yang kita tahu memanfaatkan sistem biner, yaitu angka 1 sebagai representasi nyala dan angka 0 sebagai mati.
+
+Dalam kehidupan sehari-hari kita menggunakan sistem bilangan desimal untuk merepresntasikan bilangan menggunakan digit 0, 1, 2, 3, 4, 5, 6, 7, 8, 9. entah itu puluhan, ratusan, ribuan jutaan, dan seterunya, kita merepresentasikan bilangan tersebut menggunakan 10 digit tersebut, sistem numerik yang kita gunakan ini disebut *base-10*.
+
+Sebagai contoh:
+$$
+\begin{aligned}
+375 &= 300 + 70 + 5 \\
+    &= 3 \times 10^2 + 7 \times 10^1 + 5 \times 10^0
+\end{aligned}
+$$
+
+Atau:
+$$
+\begin{aligned}
+6967 &= 6000 + 900 + 60 + 7 \\
+     &= 6 \times 10^3 + 9 \times 10^2 + 6 \times 10^1 + 7 \times 10^0
+\end{aligned}
+$$
+Dalam sistem biner yaitu sistem bilangan berbasis 2 (*base-2*), setiap posisi digit mewakili perpangkatan dari basis 2 ($2^0, 2^1, 2^2, 2^3, \dots$), dihitung dari posisi paling kanan.
+
+Sebagai contoh, bilangan biner $1101_2$:
+$$
+\begin{aligned}
+1101_2 &= (1 \times 2^3) + (1 \times 2^2) + (0 \times 2^1) + (1 \times 2^0) \\
+       &= 8 + 4 + 0 + 1 \\
+       &= 13_{10}
+\end{aligned}
+$$
+
+Dan jika kita melihat representasi 1 byte (8-bit) seperti $01010110_2$:
+$$
+\begin{aligned}
+01010110_2 &= (0 \times 2^7) + (1 \times 2^6) + (0 \times 2^5) + (1 \times 2^4) + (0 \times 2^3) + (1 \times 2^2) + (1 \times 2^1) + (0 \times 2^0) \\
+           &= 0 + 64 + 0 + 16 + 0 + 4 + 2 + 0 \\
+           &= 86_{10}
+\end{aligned}
+$$
+
+adapun beberapa sistem bilangan lainnya, seperti:
+- Unary (Base-1)
+- Oktal (Base-8)
+- Hexadesimal (Base-16)
+
+

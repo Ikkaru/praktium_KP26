@@ -1,4 +1,4 @@
----
+﻿---
 sidebar_position: 1
 ---
 
@@ -160,3 +160,57 @@ Disini kita akan menggunakan tool tambahan bernama [MSYS2](https://www.msys2.org
 ```
 $ pacman -S mingw-w64-ucrt-x86_64-gcc
 ```
+
+6. Menambahkan ke environment Variable
+
+![GCC 4](./img/4.png)
+
+![GCC 5](./img/5.png)
+
+![GCC 6](./img/6.png)
+
+7. Menambahkan PATH ke program dan tool GGC agar dapat dikenali windows
+
+![GCC 7](./img/7.png)
+
+8. Isikan path menuju folder berisi program dan tool GCC ```C:\msys64\ucrt64\bin```
+
+![GCC 8](./img/8.png)
+
+9. Cek apakah GCC sudah berhasil terinstal, Buka terminal dan ketik ```gcc --version```
+
+![GCC 9](./img/9.png)
+
+### macOS
+Kabar baik bagi pengguna Mac! Berbeda dengan Windows, macOS secara fundamental adalah sistem operasi berbasis **UNIX** (keluarga yang sama dengan asal-usul bahasa C). Oleh karena itu, kita tidak perlu repot memasang MSYS2 ataupun mengatur *Environment Variable (PATH)* secara manual.
+
+Di macOS, kita cukup memasang tools resmi dari Apple yaitu **Xcode Command Line Tools**.
+
+#### Installation
+
+1. Buka aplikasi **Terminal** di Mac kalian:
+   * Tekan tombol `Cmd + Spasi` untuk membuka Spotlight Search.
+   * Ketik `Terminal`, lalu tekan **Enter**.
+
+2. Pada jendela terminal, ketikkan perintah berikut lalu tekan **Enter**:
+   ```bash
+   xcode-select --install
+   ```
+
+3. Sebuah jendela *pop-up* dialog akan muncul dengan pesan:  
+   *"The 'xcode-select' command requires the command line developer tools. Would you like to install the tools now?"*
+
+4. Klik tombol **Install**, kemudian klik **Agree** pada perjanjian lisensi yang tampil.
+
+5. Tunggu proses pengunduhan dan instalasi berjalan hingga selesai (biasanya memakan waktu 2-5 menit tergantung kecepatan internet).
+
+6. Setelah selesai, verifikasi apakah compiler sudah siap digunakan dengan mengetik:
+   ```bash
+   gcc --version
+   ```
+   Jika berhasil, terminal akan menampilkan informasi versi compiler yang terpasang:
+   ```text
+   Apple clang version ...
+   Target: arm64-apple-darwin... (atau x86_64)
+   Thread model: posix
+   ```

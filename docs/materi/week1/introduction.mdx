@@ -2,6 +2,8 @@
 sidebar_position: 1
 ---
 
+import compileImg from './img/compile.png';
+
 # Introduction to C
 
 ## Prerequisites
@@ -85,4 +87,76 @@ adapun beberapa sistem bilangan lainnya, seperti:
 - Oktal (Base-8)
 - Hexadesimal (Base-16)
 
+## C Programming Language
+Karena menulis deretan angka 10101010 melelahkan, manusia menciptakan Bahasa Pemrograman sebagai jembatan komunikasi agar manusia bisa memberikan instruksi kepada komputer namun dalam bahasa yang masih dapat dipahami oleh manusia.
 
+C adalah bahasa pemrograman yang diciptakan pada tahun 1972 oleh Dennis Ritchie di Bell Labs untuk mengembangkan
+sistem operasi UNIX. Kini, C dikenal sebagai "Mother Language" (bahasa induk) yang menjadi inspirasi dan pondasi
+bagi banyak bahasa modern seperti C++, C#, Java, JavaScript, PHP, hingga Rust.
+
+### Why C?
+Di era modern, ada ratusan high level programming language seperti Python, Javascript, dll. kenapa kita harus belajar bahasa C yang sudah kuno?
+
+**Karena C mengajarkan kita seuluruh konsep dasar dan fundamental pemrograman yang sebenarnya**, seperti Pointer, Memory Mangement, String, dan sebagainya. yang mana konsep tersebut mulai disederhanakan atau disembunyikan oleh bahasa-bahasa modern dibalik layar sehingga lebih user-friendly.
+C berada dalam *sweet-spot*, sebagai high-level language yang didesain untuk manusia, namun tetap memberikan kendali penuh atas mesin (low-level control).
+
+### Hello C
+Berikut adalah program sederhana untuk mencetak Hello, World yang di tulis menggunakan C.
+``` C
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello, World\n");
+}
+```
+
+### Compiler
+Seperti yang kita ketahui, komputer pada dasarnya hanya mengerti kode biner, lalu bagaimana komputer dapat mengerti sintaks dan kode yang kita tulis (yang biasa disebut sebagai source code).
+
+Disinilah kita membutuhkan seorang penerjemah yang disebut compiler.
+Compiler adalah sebuah program yang menerjemahkan sintaks sesuai aturan yang telah ditentukan menjadi binary code yang dapat dipahami oleh komputer.
+
+Ingat basic building block dari pemrograman.
+```mermaid
+flowchart LR
+    A["Source Code\n(.c)"] --> B["Compiler"] --> C["Binary Code\n(.exe, .bin, .o)"] 
+```
+
+Kita memasukan Source Code sebagai input kedalam compiler, kemudian compiler menerjemahkan source code tersebut menjadi binary code. Well technically ini adalah versi yang di sederhanakan.
+Alur lengkap prosess menerjemahkan source code sebelum menjadi binary code dijabarkan seperti ini.
+<img src={compileImg} alt="Alur Proses Kompilasi" />
+
+## GCC
+Ada beberapa C compiler terkenal Contohnya:
+
+- GCC (GNU C Compiler)
+- clang (c language)
+- MSVC (Microsoft Visual C++)
+
+Secara mendasar compiler-compier tersebut menawarkan fitur yang sama, namun ada sedikit perbedaan di antaranya dan tidak terlalu berpengaruh pada level dasar [Cek Perbedaanya](https://cppreference.com/c/compiler_support)
+
+Pada praktikum ini kita akan menggunakan [GCC (GNU C Compiler)](https://www.msys2.org/) sebuah compiler C open source populer yang di kembangkan oleh Project GNU.
+
+### Windows
+GCC secara asli tidak ada di Windows karena GCC dirancang secara fundamental untuk arsitektur dan sistem operasi Unix/Linux.
+Namun ada versi porting yang dikembangkan oleh komunitas agar membuat GCC kompatible dengan windows yang bernama [MingW Project](https://www.mingw-w64.org/).
+Disini kita akan menggunakan tool tambahan bernama [MSYS2](https://www.msys2.org/) untuk membantu kita menginstal GCC versi MinGW.
+
+#### Installation
+1. Download Installer [MSYS2](https://www.msys2.org/)
+2. Jalankan Installer
+
+![GCC 1](./img/1.png)
+
+3. Ketika selesai klik finish 
+
+![GCC 2](./img/2.png)
+
+4. Kemudian akan muncul terminal. Sekarang kita sedang berada pada environment msys2
+
+![GCC 3](./img/3.png)
+
+5. kita akan menggunakan pacman (package manager) untuk menginstall GCC
+```
+$ pacman -S mingw-w64-ucrt-x86_64-gcc
+```

@@ -1,8 +1,9 @@
 {
-    "label": "Week 1",
+    "label": "Week 1 - Data Type & Variable",
     "position": 2,
     "link": {
         "type": "generated-index",
+        "slug": "/materi/week1",
         "description": "Instalasi dan introduction Data Type & Variable"
     }
 }

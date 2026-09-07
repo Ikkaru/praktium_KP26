@@ -1,0 +1,89 @@
+---
+sidebar_position: 2
+---
+# Variable and Data Types
+
+## Program Sederhana
+```C
+#include <stdio.h>
+
+int main() {
+    // Mencetak teks ke terminal
+    printf("Hello, World\n");
+    return 0;
+}
+```
+### Memahami kode
+Mari pahami kode tersebut baris per baris, dimulai dari baris yang pertama:
+```C
+#include <stdio.h>
+```
+
+Simbol `#` di dalam C menandakan bahwa baris tersebut adalah **preprocessor directive**, sebuah instruksi di dalam *source code* yang diproses oleh *preprocessor* sebelum proses kompilasi dimulai. Preprocessor directive biasanya memberikan instruksi ke compiler bagaimana harus menangani kode yang akan dikompilasi. Seperti pada baris di atas, kita memberikan perintah untuk menyertakan sebuah *library* bawaan C bernama `stdio.h` (*Standard Input/Output*) ke dalam *source code*. 
+
+Tidak seperti baris kode C pada umumnya, preprocessor directive tidak memerlukan tanda titik koma (`;`) pada akhir barisnya.
+
+```C
+int main() {
+    // ...
+}
+```
+
+Selanjutnya, fungsi `main()` di atas adalah fungsi utama dalam sebuah kode C yang menjadi titik awal (*entry point*) yang akan dijalankan pertama kali oleh program.
+
+```C
+printf("Hello, World\n");
+```
+
+Fungsi `printf()` di atas adalah fungsi bawaan C yang terdapat pada library `stdio.h`. Fungsi ini digunakan untuk mencetak teks ke terminal berdasarkan argumen yang diberikan. Sebagai contoh, kita memberikan argumen berupa string `"Hello, World\n"`.
+
+Perhatikan karakter `\n` di ujung teks tersebut:
+- `\n` adalah sebuah **escape sequence** yang berarti **baris baru (*newline*)**.
+- Fungsinya persis seperti menekan tombol **Enter** pada keyboard, sehingga teks yang dicetak berikutnya atau baris *prompt* di terminal akan berpindah ke baris baru di bawahnya dan tidak menempel.
+
+```C
+return 0;
+```
+Baris ini menyatakan nilai kembalian (*return value*) yang dikirimkan oleh fungsi `main` kepada sistem operasi ketika program telah selesai berjalan.
+
+**Mengapa nilainya harus angka `0`?**  
+Di dalam standar konvensi sistem operasi, angka `0` menandakan bahwa program **selesai dijalankan dengan sukses tanpa ada kendala (*exit status 0*)**. Sebaliknya, jika program mengembalikan angka selain 0 (misalnya `1` atau `-1`), sistem operasi akan menganggap bahwa program berhenti karena suatu kesalahan (*error*).
+
+### Komentar (Comments)
+Di dalam kode di atas, kalian juga melihat baris seperti ini:
+```c
+// Mencetak teks ke terminal
+```
+Baris tersebut dinamakan **Komentar (*Comment*)**.
+
+Komentar adalah catatan atau penjelasan yang sengaja ditulis oleh programmer untuk dibaca oleh **manusia** (diri sendiri di masa depan atau rekan tim), bukan untuk komputer. Seluruh komentar akan **sepenuhnya diabaikan oleh compiler** dan tidak akan dieksekusi sama sekali saat program dijalankan.
+
+Di bahasa C, terdapat 2 jenis komentar:
+
+#### 1. Single-Line Comment (Komentar Satu Baris)
+Diawali dengan tanda dua garis miring (`//`). Segala teks yang kalian tulis setelah tanda `//` hingga ujung baris tersebut akan dianggap sebagai komentar.
+```c
+// Ini adalah komentar satu baris
+printf("Halo!\n"); // Komentar juga bisa diletakkan di samping baris kode
+```
+
+#### 2. Multi-Line Comment (Komentar Banyak Baris)
+Diawali dengan tanda `/*` dan ditutup dengan tanda `*/`. Cocok digunakan jika kalian ingin menulis penjelasan yang panjang atau menonaktifkan beberapa baris kode sekaligus untuk keperluan pengujian (*debugging*).
+```c
+/*
+  Ini adalah contoh komentar
+  yang terdiri dari beberapa baris.
+  Seluruh teks di dalam blok ini tidak akan dieksekusi.
+*/
+```
+
+## Variable
+Variable adalah nama lokasi penyimpanan di memori komputer yang digunakan untuk menampung data atau nilai yang dapat diubah dan direferensikan kembali selama program berjalan.
+
+Sintaks untuk deklarasi Variable:
+```
+dataType variableName = value;
+```
+
+Keterangan:
+```dataType```: Tipe data dari variable (int, float, double, dll)

@@ -1,5 +1,6 @@
 ﻿---
 sidebar_position: 1
+description: "Pengenalan dan Instalasi C"
 ---
 
 import compileImg from './img/compile.png';
@@ -214,3 +215,66 @@ Di macOS, kita cukup memasang tools resmi dari Apple yaitu **Xcode Command Line 
    Target: arm64-apple-darwin... (atau x86_64)
    Thread model: posix
    ```
+
+## Text Editor
+Untuk menulis sebuah source code, kita membutuhkan text editor. Text editor tidak dibatasi oleh suatu software atau program, yang terpenting kita dapat menulis sintaks kode C dan memasukkannya ke compiler.
+Artinya secara teknis kita dapat menulis di mana saja, termasuk seperti notepad.
+
+## Terminal
+Terminal adalah aplikasi antarmuka berbasis teks (Command Line Interface / CLI) yang menjadi jembatan bagi kita untuk memberikan instruksi langsung kepada sistem operasi, serta menerima keluaran (output) darinya.
+Selama ini, kita terbiasa mengoperasikan komputer melalui GUI (Graphical User Interface) mengandalkan tampilan grafis, kursor mouse, jendela visual, dan ikon. Terminal melakukan fungsi yang persis sama, namun kita berinteraksi murni menggunakan perintah ketikan teks.
+
+Mengapa ini penting? Karena sebagai seorang programmer, ke mana pun arah spesialisasi kalian nanti—mulai dari Web Development, Cloud Computing, Cybersecurity, hingga AI kalian pasti akan selalu menggunakan CLI.
+
+Sebagai Contoh disini menggunakan PowerShell
+Ketika pertama kali membuka terminal, kalian akan melihat baris teks sebelum kursor ketik:
+
+```text
+PS C:\Users\Amba> █
+```
+*(atau `user@MacBook:~/Praktikum_KP $ █` di macOS)*
+
+Teks ini disebut **Prompt**. Baris ini memberi tahu satu informasi krusial: **"Di folder mana kalian sedang berdiri saat ini?"**  
+Seluruh perintah yang kalian ketikkan akan dieksekusi di dalam folder lokasi tersebut.
+
+
+Segala hal yang biasa kalian lakukan dengan mengklik mouse di Windows Explorer atau Mac Finder memiliki padanan perintah di terminal:
+
+| Aktivitas Sehari-hari (Mouse) | Perintah Terminal | Arti & Kepanjangan |
+| :--- | :--- | :--- |
+| **Melihat posisi folder saat ini** | `pwd` | **Print Working Directory** (*"Saya ada di mana?"*) |
+| **Melihat isi folder** (daftar berkas di dalamnya) | `ls` *(Mac/Linux/PowerShell)*<br />`dir` *(Windows CMD)* | **List** (*Lihat daftar berkas*) |
+| **Masuk ke dalam folder** (seperti klik ganda folder) | `cd nama_folder` | **Change Directory** (*Pindah folder*) |
+| **Keluar / mundur satu folder** (seperti tombol *Back*) | `cd ..` | Mundur satu tingkat ke folder luar |
+| **Membuat folder baru** (seperti klik kanan > *New Folder*) | `mkdir nama_folder` | **Make Directory** (*Buat folder*) |
+| **Membersihkan layar** yang penuh teks | `clear` *(Mac/Linux)*<br />`cls` *(Windows CMD)* | Membersihkan layar terminal kembali kosong |
+
+Berikut contoh penggunaan command GCC untuk melakukan compiling.
+#### Langkah 1: Mengubah Source code menjadi binary code (*Compiling*)
+Langkah
+```bash
+gcc hello.c -o hello
+```
+- **`gcc`**: Memanggil program compiler GCC.
+- **`hello.c`**: Berkas kode sumber yang ingin diterjemahkan.
+- **`-o hello`**: Menentukan nama berkas hasil keluaran (*output*).
+
+#### Langkah 2: Menjalankan Program (*Execute*)
+Setelah berkas berhasil dikompilasi, jalankan program tersebut:
+    ```bash
+    ./hello
+    ```
+
+## IDE (Integrated Development Environment)
+IDE (Integrated Development Environment) adalah sebuah software yang menggabungkan Compiler, Text Editor, Terminal, File Explorer kedalam satu aplikasi untuk memudahkan Proses Development Program.
+Contoh IDE Seperti:
+
+- IntelijIdea (Java)
+- PyCharm (Python)
+- Eclipse (Java)
+- Dev-C++ (C/C++)
+
+Untuk praktikum ini kita akan menggunakan software open source bernama [Visual Studio Code (VSCode)](https://code.visualstudio.com/Download?_exp_download=fb315fc982) untuk membuat program menggunakan C.
+
+Namun VSCode diklasifikasikan sebagai Text Editor bukan IDE, Kenapa?
+VSCode kekurangan 1 hal untuk disebut sebagai IDE yaitu Compiler. Hal ini membuat VSCode Modular dan cocok digunakan untuk segala jenis kebutuhan bahasa yang kita inginkan.

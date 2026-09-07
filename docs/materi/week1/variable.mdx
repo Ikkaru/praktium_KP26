@@ -121,6 +121,20 @@ Berikut adalah tipe data dasar (*primitive*) yang akan menjadi "makanan sehari-h
 | **`double`** | Bilangan desimal presisi ganda (lebih akurat dan memori lebih besar dari `float`). | `%lf` | `double saldo = 1500000.50;` |
 | **`char`** | Satu buah karakter (huruf, angka, atau simbol). Wajib diapit tanda kutip tunggal (`'`). | `%c` | `char nilai = 'A';` |
 
+### Ukuran Memori dan Rentang Nilai (Size & Value Range)
+Setiap tipe data memiliki batas kapasitasnya masing-masing. Secara umum, pada arsitektur CPU dan OS modern (baik 32-bit maupun 64-bit), ukuran untuk 4 tipe data dasar di atas telah distandarisasi seperti tabel berikut:
+
+| Tipe Data | Ukuran Memori | Rentang Nilai (Value Range) |
+| :--- | :--- | :--- |
+| **`char`** | 1 byte | -128 hingga 127 |
+| **`int`** | 4 bytes | -2,147,483,648 hingga 2,147,483,647 |
+| **`float`** | 4 bytes | 1.2E-38 hingga 3.4E+38 (presisi ~6 angka desimal) |
+| **`double`**| 8 bytes | 2.3E-308 hingga 1.7E+308 (presisi ~15 angka desimal) |
+
+> **Pro-Tip Asisten!** 👨‍💻
+> Karena bahasa C sangat dekat dengan perangkat keras (*hardware*), kalian bisa langsung membuktikan ukuran memori di laptop kalian masing-masing menggunakan fungsi bawaan `sizeof()`.
+> Contoh penggunaan: `printf("Ukuran memori int: %lu bytes\n", sizeof(int));`
+
 > **Tahukah Kalian?** 💡
 > Berbeda dengan bahasa pemrograman kekinian seperti Python atau Java, bahasa C **tidak memiliki tipe data `string`** (untuk kata/kalimat utuh) atau tipe data `boolean` (`true`/`false`) bawaan dari lahir! Untuk membuat teks yang panjang, kita akan menggunakan teknik yang disebut *Array of Characters* yang akan dibahas di pertemuan selanjutnya.
 

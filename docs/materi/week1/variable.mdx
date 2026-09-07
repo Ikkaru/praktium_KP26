@@ -4,7 +4,7 @@ sidebar_position: 2
 # Variable and Data Types
 
 ## Program Sederhana
-```C
+```c
 #include <stdio.h>
 
 int main() {
@@ -15,7 +15,8 @@ int main() {
 ```
 ### Memahami kode
 Mari pahami kode tersebut baris per baris, dimulai dari baris yang pertama:
-```C
+
+```c
 #include <stdio.h>
 ```
 
@@ -23,7 +24,7 @@ Simbol `#` di dalam C menandakan bahwa baris tersebut adalah **preprocessor dire
 
 Tidak seperti baris kode C pada umumnya, preprocessor directive tidak memerlukan tanda titik koma (`;`) pada akhir barisnya.
 
-```C
+```c
 int main() {
     // ...
 }
@@ -31,7 +32,7 @@ int main() {
 
 Selanjutnya, fungsi `main()` di atas adalah fungsi utama dalam sebuah kode C yang menjadi titik awal (*entry point*) yang akan dijalankan pertama kali oleh program.
 
-```C
+```c
 printf("Hello, World\n");
 ```
 
@@ -41,7 +42,7 @@ Perhatikan karakter `\n` di ujung teks tersebut:
 - `\n` adalah sebuah **escape sequence** yang berarti **baris baru (*newline*)**.
 - Fungsinya persis seperti menekan tombol **Enter** pada keyboard, sehingga teks yang dicetak berikutnya atau baris *prompt* di terminal akan berpindah ke baris baru di bawahnya dan tidak menempel.
 
-```C
+```c
 return 0;
 ```
 Baris ini menyatakan nilai kembalian (*return value*) yang dikirimkan oleh fungsi `main` kepada sistem operasi ketika program telah selesai berjalan.
@@ -77,13 +78,77 @@ Diawali dengan tanda `/*` dan ditutup dengan tanda `*/`. Cocok digunakan jika ka
 */
 ```
 
-## Variable
+---
+
+## Variable (Variabel)
 Variable adalah nama lokasi penyimpanan di memori komputer yang digunakan untuk menampung data atau nilai yang dapat diubah dan direferensikan kembali selama program berjalan.
 
+Biar gampang, bayangkan variabel sebagai sebuah **kotak kardus** yang diberi label nama. Kalian bisa menyimpan suatu barang (data) di dalam kotak tersebut, melihat isinya kapan saja, atau menukar isinya dengan barang baru selama jenis barangnya cocok dengan ukuran kotaknya!
+
 Sintaks untuk deklarasi Variable:
-```
+```c
 dataType variableName = value;
 ```
 
-Keterangan:
-```dataType```: Tipe data dari variable (int, float, double, dll)
+**Keterangan:**
+*   `dataType`: Tipe data dari variabel (seperti `int`, `float`, dll). Ini ibarat **ukuran dan bentuk kotak**.
+*   `variableName`: Nama dari variabel tersebut. Ini ibarat **label nama** yang ditempel di kotak.
+*   `value`: Nilai awal yang dimasukkan ke dalam variabel (opsional saat deklarasi, tapi sangat disarankan).
+
+### Aturan Main Penamaan Variabel
+Dalam bahasa C, kalian tidak bisa sembarangan memberi nama variabel. Ada aturan mutlak yang harus ditaati agar program kalian tidak *error* dan ditolak oleh compiler:
+
+1.  **Awali dengan huruf atau *underscore* (`_`)**. 
+    *   ✅ Benar: `umur`, `_saldo`, `nilaiTugas`
+    *   ❌ Salah: `1angka`, `2024data` (tidak boleh diawali angka!)
+2.  **Hanya boleh berisi huruf, angka, dan *underscore***. Jangan pernah menggunakan spasi atau simbol khusus seperti `@`, `#`, `!`, atau `-`.
+    *   ✅ Benar: `nama_depan`, `angka123`
+    *   ❌ Salah: `nama depan`, `email@`
+3.  **Bersifat *Case Sensitive***. Huruf besar dan kecil dianggap berbeda. Variabel `Nilai` dan `nilai` adalah dua "kotak" yang benar-benar berbeda.
+4.  **Dilarang pakai *Reserved Words***. Kalian tidak boleh menggunakan kata-kata yang sudah menjadi bawaan mutlak dari bahasa C (seperti `int`, `return`, `if`, `for`, `void`).
+
+---
+
+## Tipe Data (Data Types)
+Kalau variabel adalah "kotaknya", maka tipe data adalah **jenis barang** apa yang boleh dimasukkan ke dalam kotak tersebut. Komputer sangat kaku; ia perlu tahu tipe datanya sejak awal agar bisa menyiapkan ruang memori (*storage*) yang pas—tidak kurang dan tidak lebih.
+
+Berikut adalah tipe data dasar (*primitive*) yang akan menjadi "makanan sehari-hari" kalian saat ngoding di bahasa C:
+
+| Tipe Data | Deskripsi | Format Specifier | Contoh Penggunaan |
+| :--- | :--- | :--- | :--- |
+| **`int`** | Bilangan bulat (integer) tanpa koma. | `%d` atau `%i` | `int umur = 18;` |
+| **`float`** | Bilangan desimal/pecahan dengan tingkat presisi standar. | `%f` | `float ipk = 3.95;` |
+| **`double`** | Bilangan desimal presisi ganda (lebih akurat dan memori lebih besar dari `float`). | `%lf` | `double saldo = 1500000.50;` |
+| **`char`** | Satu buah karakter (huruf, angka, atau simbol). Wajib diapit tanda kutip tunggal (`'`). | `%c` | `char nilai = 'A';` |
+
+> **Tahukah Kalian?** 💡
+> Berbeda dengan bahasa pemrograman kekinian seperti Python atau Java, bahasa C **tidak memiliki tipe data `string`** (untuk kata/kalimat utuh) atau tipe data `boolean` (`true`/`false`) bawaan dari lahir! Untuk membuat teks yang panjang, kita akan menggunakan teknik yang disebut *Array of Characters* yang akan dibahas di pertemuan selanjutnya.
+
+### Mari Kita Implementasikan!
+Supaya tidak sekadar teori, mari kita tuangkan ke dalam baris kode. Perhatikan bagaimana cara kita mendeklarasikan, mengubah nilai, dan mencetak isi dari variabel ke layar:
+
+```c
+#include <stdio.h>
+
+int main() {
+    // 1. Deklarasi dan Inisialisasi Variabel
+    int umur = 18; 
+    float tinggi_badan = 168.5;
+    char golongan_darah = 'O';
+
+    // 2. Re-assignment (Mengubah isi variabel)
+    // Karena ini variabel, isinya bisa kita timpa dengan nilai baru!
+    umur = 19; 
+
+    // 3. Menampilkan isi variabel menggunakan Format Specifier
+    printf("Halo! Umurku sekarang %d tahun.\n", umur);
+    printf("Tinggi badanku %.1f cm, dan golongan darahku %c.\n", tinggi_badan, golongan_darah);
+
+    return 0;
+}
+```
+
+**Bedah Kode:**
+*   **Format Specifier (Si Placeholder):** Coba perhatikan fungsi `printf()` di atas. Kita tidak bisa langsung menulis nama variabel di dalam string teks. Kita harus menggunakan *Format Specifier* (`%d`, `%f`, `%c`) sebagai "tempat singgah" di dalam teks.
+*   **Urutan Eksekusi:** Setelah teks ditutup dengan tanda kutip `""`, kita pisahkan dengan tanda koma `,` lalu panggil nama variabelnya secara berurutan sesuai posisi penempatan specifier-nya.
+*   **Trik Desimal:** Pada bagian `%.1f`, angka `.1` di tengah-tengah `%` dan `f` adalah trik rahasia untuk membatasi tampilan output menjadi **hanya 1 angka di belakang koma**. Tanpa trik ini, bahasa C secara otomatis akan mencetak `168.500000`!

@@ -118,11 +118,11 @@ Berikut adalah tipe data dasar (*primitive*) yang akan menjadi "makanan sehari-h
 | :--- | :--- | :--- | :--- |
 | **`int`** | Bilangan bulat (integer) tanpa koma. | `%d` atau `%i` | `int umur = 18;` |
 | **`float`** | Bilangan desimal/pecahan dengan tingkat presisi standar. | `%f` | `float ipk = 3.95;` |
-| **`double`** | Bilangan desimal presisi ganda (lebih akurat dan memori lebih besar dari `float`). | `%lf` | `double saldo = 1500000.50;` |
-| **`char`** | Satu buah karakter (huruf, angka, atau simbol). Wajib diapit tanda kutip tunggal (`'`). | `%c` | `char nilai = 'A';` |
+| **`double`** | Bilangan desimal presisi ganda (lebih akurat dan memori lebih besar). | `%lf` | `double saldo = 1500000.50;` |
+| **`char`** | Satu buah karakter (huruf, angka, simbol). Diapit kutip tunggal (`'`). | `%c` | `char nilai = 'A';` |
 
 ### Ukuran Memori dan Rentang Nilai (Size & Value Range)
-Setiap tipe data memiliki batas kapasitasnya masing-masing. Secara umum, pada arsitektur CPU dan OS modern (baik 32-bit maupun 64-bit), ukuran untuk 4 tipe data dasar di atas telah distandarisasi seperti tabel berikut:
+Setiap tipe data memiliki batas kapasitasnya masing-masing. Secara umum, pada arsitektur CPU dan OS modern, ukuran untuk tipe data dasar telah distandarisasi seperti tabel berikut:
 
 | Tipe Data | Ukuran Memori | Rentang Nilai (Value Range) |
 | :--- | :--- | :--- |
@@ -132,37 +132,85 @@ Setiap tipe data memiliki batas kapasitasnya masing-masing. Secara umum, pada ar
 | **`double`**| 8 bytes | 2.3E-308 hingga 1.7E+308 (presisi ~15 angka desimal) |
 
 > **Pro-Tip Asisten!** 👨‍💻
-> Karena bahasa C sangat dekat dengan perangkat keras (*hardware*), kalian bisa langsung membuktikan ukuran memori di laptop kalian masing-masing menggunakan fungsi bawaan `sizeof()`.
-> Contoh penggunaan: `printf("Ukuran memori int: %lu bytes\n", sizeof(int));`
+> Karena bahasa C sangat dekat dengan perangkat keras, kalian bisa langsung membuktikan ukuran memori di laptop kalian masing-masing menggunakan fungsi bawaan `sizeof()`.
+> Contoh: `printf("Ukuran int: %lu bytes\n", sizeof(int));`
 
-> **Tahukah Kalian?** 💡
-> Berbeda dengan bahasa pemrograman kekinian seperti Python atau Java, bahasa C **tidak memiliki tipe data `string`** (untuk kata/kalimat utuh) atau tipe data `boolean` (`true`/`false`) bawaan dari lahir! Untuk membuat teks yang panjang, kita akan menggunakan teknik yang disebut *Array of Characters* yang akan dibahas di pertemuan selanjutnya.
+---
 
-### Mari Kita Implementasikan!
-Supaya tidak sekadar teori, mari kita tuangkan ke dalam baris kode. Perhatikan bagaimana cara kita mendeklarasikan, mengubah nilai, dan mencetak isi dari variabel ke layar:
+## Input dan Output Dasar
+Program yang diam saja tentu membosankan, bukan? Input dan output adalah cara agar program yang kita buat bisa berinteraksi dengan dunia luar, baik dengan file, program lain, atau pengguna. Untuk materi kali ini, kita hanya akan fokus membahas interaksi langsung dengan pengguna.
+
+### Basic Output (Mencetak Data)
+Salah satu contoh output yang paling sederhana adalah mencetak tulisan ke *console* (terminal). Seperti yang telah kita bahas di awal, kita menggunakan fungsi `printf()` untuk mencetak apa pun yang kita berikan ke layar.
+
+```c
+printf("Hello world!\n");
+printf("%d\n", 1234); // Format untuk mencetak angka langsung
+```
+
+Sejauh ini, kita baru mempelajari cara mencetak tulisan mentah atau data langsung. Lalu, bagaimana jika kita ingin mencetak **nilai yang tersimpan di dalam sebuah variabel**? Kita bisa menggunakan *Format Specifier* (konstanta format) sebagai "tempat singgah" (*placeholder*).
+
+Perhatikan tabel dan contoh berikut!
+*(Sstt.. di sini kita pakai sedikit bocoran tentang `string` atau tipe data teks panjang ya!)*
+
+| Placeholder | Tipe Data | Penjelasan |
+| :--- | :--- | :--- |
+| `%c` | `char` | Karakter tunggal |
+| `%s` | `string` (char array) | Tulisan / teks alfanumerik panjang |
+| `%d` | `integer` | Angka atau bilangan bulat |
+| `%f` | `floating point` | Bilangan pecahan (desimal / real) |
+
+**Contoh Kode:**
+```c
+#include <stdio.h>
+
+int main() {
+    char nama[16] = "Budi"; // Ini adalah contoh deklarasi String
+    int umur = 19;
+    float nilai = 3.89;
+
+    printf("Nama %s, umur %d tahun, dan nilai %f\n", nama, umur, nilai);
+    return 0;
+}
+```
+
+**Output di console:**
+```text
+Nama Budi, umur 19 tahun, dan nilai 3.890000
+```
+
+Seperti yang dapat kita lihat, konstanta format `%s`, `%d`, dan `%f` diletakkan di dalam teks, lalu nilai aslinya disuplai secara berurutan di sebelah kanan string melalui variabel `nama`, `umur`, dan `nilai`.
+
+### Basic Input (Menerima Data)
+Selanjutnya, kita akan mempelajari bagaimana cara meminta pengguna untuk mengisi sebuah variabel yang terdapat di program kita. Perhatikan contoh kode berikut:
 
 ```c
 #include <stdio.h>
 
 int main() {
-    // 1. Deklarasi dan Inisialisasi Variabel
-    int umur = 18; 
-    float tinggi_badan = 168.5;
-    char golongan_darah = 'O';
+    char nama[32];
+    int umur;
 
-    // 2. Re-assignment (Mengubah isi variabel)
-    // Karena ini variabel, isinya bisa kita timpa dengan nilai baru!
-    umur = 19; 
+    printf("Masukkan nama: ");
+    scanf("%s", nama);
 
-    // 3. Menampilkan isi variabel menggunakan Format Specifier
-    printf("Halo! Umurku sekarang %d tahun.\n", umur);
-    printf("Tinggi badanku %.1f cm, dan golongan darahku %c.\n", tinggi_badan, golongan_darah);
+    printf("Masukkan umur: ");
+    scanf("%d", &umur);
 
+    printf("Nama saya %s dan umur saya %d tahun\n", nama, umur);
     return 0;
 }
 ```
 
-**Bedah Kode:**
-*   **Format Specifier (Si Placeholder):** Coba perhatikan fungsi `printf()` di atas. Kita tidak bisa langsung menulis nama variabel di dalam string teks. Kita harus menggunakan *Format Specifier* (`%d`, `%f`, `%c`) sebagai "tempat singgah" di dalam teks.
-*   **Urutan Eksekusi:** Setelah teks ditutup dengan tanda kutip `""`, kita pisahkan dengan tanda koma `,` lalu panggil nama variabelnya secara berurutan sesuai posisi penempatan specifier-nya.
-*   **Trik Desimal:** Pada bagian `%.1f`, angka `.1` di tengah-tengah `%` dan `f` adalah trik rahasia untuk membatasi tampilan output menjadi **hanya 1 angka di belakang koma**. Tanpa trik ini, bahasa C secara otomatis akan mencetak `168.500000`!
+Dari program tersebut, terdapat kata kunci baru, yaitu **`scanf()`**. Kata kunci tersebut merupakan sebuah fungsi untuk menangkap masukan/input pengguna dari *console* menggunakan format atau *placeholder* yang sama persis dengan yang dipakai di fungsi `printf()`.
+
+*   `scanf("%s", nama);` -> Menangkap input teks dan memindahkannya ke variabel `nama`.
+*   `scanf("%d", &umur);` -> Menangkap input angka bulat dan memindahkannya ke variabel `umur`.
+
+> **Penting Banget! Mengapa Butuh Ampersand (`&`)? ⚠️**
+> Kalian pasti menyadari ada simbol ampersand (`&`) di depan variabel tipe data *integer* (`&umur`). Simbol `&` berfungsi sebagai penunjuk "Alamat Memori". Fungsi `scanf()` itu seperti kurir paket; ia tidak hanya butuh tahu "apa isi barangnya", tapi butuh **"alamat rumah pasti"** agar barang (input) tersebut bisa diletakkan tepat ke dalam memori komputer kalian. 
+> 
+> *Lalu kenapa variabel string (`nama`) tidak butuh `&`?* Karena variabel jenis *array* (seperti `char nama[32]`) pada dasarnya memang sudah menyimpan referensi alamat memori secara default.
+
+> **Kelemahan `scanf()` pada Teks 💡**
+> Fungsi `scanf()` yang kita gunakan ini memiliki sedikit kelemahan: ia tidak bisa menerima string (kalimat) yang menggunakan spasi. Saat kalian mengetik "Budi Santoso", `scanf("%s")` akan berhenti membaca saat bertemu spasi pertama, sehingga yang tersimpan hanya "Budi". Namun tenang saja, kita akan tetap menggunakan metode ini untuk sekarang, dan akan belajar cara mengatasinya nanti!

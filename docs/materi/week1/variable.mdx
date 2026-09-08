@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+description: "Pengenalan Variabel dan Tipe data"
 ---
 # Variable and Data Types
 
@@ -80,8 +81,8 @@ Diawali dengan tanda `/*` dan ditutup dengan tanda `*/`. Cocok digunakan jika ka
 
 ---
 
-## Variable (Variabel)
-Variable adalah nama lokasi penyimpanan di memori komputer yang digunakan untuk menampung data atau nilai yang dapat diubah dan direferensikan kembali selama program berjalan.
+## Variable
+Variable adalah **nama lokasi penyimpanan di memori komputer yang digunakan untuk menampung data atau nilai yang dapat diubah dan direferensikan kembali selama program berjalan.**
 
 Biar gampang, bayangkan variabel sebagai sebuah **kotak kardus** yang diberi label nama. Kalian bisa menyimpan suatu barang (data) di dalam kotak tersebut, melihat isinya kapan saja, atau menukar isinya dengan barang baru selama jenis barangnya cocok dengan ukuran kotaknya!
 
@@ -103,7 +104,7 @@ Dalam bahasa C, terdapat beberapa cara berinteraksi dengan variabel yang perlu k
 #### 1. Deklarasi Saja (*Declaration*)
 Tahap memesan kotak di memori RAM dan memberinya label nama tanpa langsung memasukkan nilai (kotak masih kosong):
 ```c
-int skor; // Komputer menyiapkan loker bernama 'skor' bertipe integer
+int skor; // Komputer menyiapkan lokasi memori bernama 'skor' bertipe integer
 ```
 
 #### 2. Penugasan (*Assignment*)
@@ -134,8 +135,8 @@ Dalam bahasa C, kalian tidak bisa sembarangan memberi nama variabel. Ada aturan 
 
 ---
 
-## Tipe Data (Data Types)
-Kalau variabel adalah "kotaknya", maka tipe data adalah **jenis barang** apa yang boleh dimasukkan ke dalam kotak tersebut. Komputer sangat kaku; ia perlu tahu tipe datanya sejak awal agar bisa menyiapkan ruang memori (*storage*) yang pas—tidak kurang dan tidak lebih.
+## Data Types
+Kalau variabel adalah "kotaknya", maka tipe data adalah **jenis barang** apa yang boleh dimasukkan ke dalam kotak tersebut. C bersifat statically typed, ia perlu tahu tipe datanya sejak awal agar bisa menyiapkan ruang memori (*storage*) yang pas—tidak kurang dan tidak lebih.
 
 Berikut adalah tipe data dasar (*primitive*) dan pengubahnya (*modifiers*) yang dapat kalian gunakan di bahasa C:
 
@@ -164,7 +165,7 @@ Setiap tipe data memiliki batas kapasitasnya masing-masing. Secara umum, pada ar
 
 :::tip
 
-Karena bahasa C sangat dekat dengan perangkat keras, kalian bisa langsung membuktikan ukuran memori di laptop kalian masing-masing menggunakan fungsi bawaan `sizeof()`.
+Karena bahasa C sangat bergantung dengan sistem yang kalian gunakan , kalian bisa langsung melihat ukuran memori variabel di device kalian masing-masing menggunakan fungsi bawaan `sizeof()`.
 
 Contoh: `printf("Ukuran int: %zu bytes\n", sizeof(int));`
 
@@ -173,7 +174,7 @@ Contoh: `printf("Ukuran int: %zu bytes\n", sizeof(int));`
 
 ---
 
-## Input dan Output Dasar
+## Basic I/O
 Program yang diam saja tentu membosankan, bukan? Input dan output adalah cara agar program yang kita buat bisa berinteraksi dengan dunia luar, baik dengan file, program lain, atau pengguna. Untuk materi kali ini, kita hanya akan fokus membahas interaksi langsung dengan pengguna.
 
 ### Basic Output (Mencetak Data)
@@ -186,15 +187,6 @@ printf("%d\n", 1234); // Format untuk mencetak angka langsung
 
 Sejauh ini, kita baru mempelajari cara mencetak tulisan mentah atau data langsung. Lalu, bagaimana jika kita ingin mencetak **nilai yang tersimpan di dalam sebuah variabel**? Kita bisa menggunakan *Format Specifier* (konstanta format) sebagai "tempat singgah" (*placeholder*).
 
-Perhatikan tabel dan contoh berikut!
-*(Sstt.. di sini kita pakai sedikit bocoran tentang `string` atau tipe data teks panjang ya!)*
-
-| Placeholder | Tipe Data | Penjelasan |
-| :--- | :--- | :--- |
-| `%c` | `char` | Karakter tunggal |
-| `%s` | `string` (char array) | Tulisan / teks alfanumerik panjang |
-| `%d` | `integer` | Angka atau bilangan bulat |
-| `%f` | `floating point` | Bilangan pecahan (desimal / real) |
 
 **Contoh Kode:**
 ```c
@@ -210,7 +202,7 @@ int main() {
 }
 ```
 
-**Output di console:**
+**Output di terminal:**
 ```text
 Nama Budi, umur 19 tahun, dan nilai 3.890000
 ```
@@ -229,7 +221,7 @@ Untuk mengatur seberapa banyak digit desimal yang ingin kita tampilkan, kita cuk
 | **`%f`** | Standar *default* (selalu 6 digit) | `3.8916` | `3.891600` |
 | **`%.2f`** | Membatasi tepat **2 digit** desimal | `3.8916` | `3.89` |
 | **`%.1f`** | Membatasi tepat **1 digit** desimal | `3.8916` | `3.9` |
-| **`%.0f`** | **Tanpa digit desimal** (dibulatkan) | `3.8916` | `4` |
+| **`%.0f`** | **Tanpa digit desimal** (dibulatkan) | `3.8916` | `4` |  
 ### Basic Input (Menerima Data)
 Selanjutnya, kita akan mempelajari bagaimana cara meminta pengguna untuk mengisi sebuah variabel yang terdapat di program kita. Perhatikan contoh kode berikut:
 
@@ -256,12 +248,11 @@ Dari program tersebut, terdapat kata kunci baru, yaitu **`scanf()`**. Kata kunci
 *   `scanf("%s", nama);` -> Menangkap input teks dan memindahkannya ke variabel `nama`.
 *   `scanf("%d", &umur);` -> Menangkap input angka bulat dan memindahkannya ke variabel `umur`.
 
-:::warning[Mengapa Butuh Ampersand (`&`)?]
+Mengapa Butuh Ampersand (`&`)?
 Kalian pasti menyadari ada simbol ampersand (`&`) di depan variabel tipe data *integer* (`&umur`). Simbol `&` berfungsi sebagai penunjuk "Alamat Memori". Fungsi `scanf()` itu seperti kurir paket; ia tidak hanya butuh tahu "apa isi barangnya", tapi butuh **"alamat rumah pasti"** agar barang (input) tersebut bisa diletakkan tepat ke dalam memori komputer kalian.
 
 *Lalu kenapa variabel string (`nama`) tidak butuh `&`?* Karena variabel jenis *array* (seperti `char nama[32]`) pada dasarnya memang sudah menyimpan referensi alamat memori secara default.
-:::
 
-:::tip[Kelemahan `scanf()` pada Teks]
+:::warning[Kelemahan `scanf()` pada Teks]
 Fungsi `scanf()` yang kita gunakan ini memiliki sedikit kelemahan: ia tidak bisa menerima string (kalimat) yang menggunakan spasi. Saat kalian mengetik "Budi Santoso", `scanf("%s")` akan berhenti membaca saat bertemu spasi pertama, sehingga yang tersimpan hanya "Budi". Namun tenang saja, kita akan tetap menggunakan metode ini untuk sekarang, dan akan belajar cara mengatasinya nanti!
 :::

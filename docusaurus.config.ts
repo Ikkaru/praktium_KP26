@@ -97,11 +97,6 @@ const config: Config = {
           position: 'left',
           label: 'Materi',
         },
-        {
-          type: 'docSidebar',
-          sidebarId: 'penugasanSidebar',
-          label: 'Penugasan'
-        }
       ],
     },
     footer: {

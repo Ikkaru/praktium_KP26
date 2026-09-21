@@ -34,7 +34,7 @@ function HomepageHeader() {
               </Link>
               <Link
                 className={clsx('button button--secondary button--lg', styles.btnSecondary)}
-                to="/docs/penugasan/week1/temp">
+                to="https://classroom.google.com/h/tv">
                 Penugasan
               </Link>
             </div>

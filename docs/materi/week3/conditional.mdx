@@ -3,12 +3,125 @@ sidebar_position: 1
 description: "Pengenalan Conditional pada Bahasa C"
 ---
 
-# Conditional
+# Control Flow: Conditional
+Control flow adalah bagaimana kita mendefinisikan bahasa untuk menentukan bagaimana urutan proses komputasi dilakukan.
+
 Salah satu konsep paling fundamental dalam pemrograman adalah adanya operasi kondisional.
 Konsep ini memungkinkan **program untuk melakukan operasi atau mengambil keputusan berdasarkan beberapa pilihan atau kondisi**.
 
-Pada pertemuan sebelumnya, kita telah mempelajari operator dan expression. Kita mengetahui bahwa operasi relational dan lofical akan menghasilkan nilai kebenaran 1 untuk benar dan 0 untuk salah.
+Pada pertemuan sebelumnya, kita telah mempelajari operator dan expression. Kita mengetahui bahwa operasi relational dan logical akan menghasilkan nilai kebenaran 1 untuk benar dan 0 untuk salah.
 
-Sejauh ini, program yang kita tulis berjalan secara **sekusnial** artinya komputer mengeksekusi kode instruksi baris per baris secara berurutan dari atas ke bawah tanpa ada instruksi yang dilewati.
+Sejauh ini, program yang kita tulis berjalan secara **sekuensial** artinya komputer mengeksekusi kode instruksi baris per baris secara berurutan dari atas ke bawah tanpa ada instruksi yang dilewati.
 
 Namun dalam kehidupan nyata, kita sering kali dihadapkan pada situasi di mana suatu tindakan hanya boleh dilakukan **jika suatu syarat tertentu terpenuhi**.
+
+## Statements and Blocks
+statement adalah beris istruksi atau perintah yang menandakan suatu deklarasi, tindakan, atau tugas tertentu.
+contoh statement yang pernah kita temui yaitu:
+```
+int x = 0;
+i++;
+printf(...);
+```
+itu adalah statement. selayaknya di kehidupan sehari-hari kita menggunakan tanda baca titik (`.`) untuk mengakhiri sebuah kalimat.
+di C, kita menggunakan semicolon (`;`) sebagai penanda end of statement (akhir dari statement).
+
+Tanda kurung kurawal `{` dan `}` digunakan untuk mengelompokkan deklarasi dan statement bersama-sama menjadi sebuah statement majemuk, atau **block**, sehingga secara sintaksis setara dengan satu statement tunggal. Tanda kurung kurawal yang mengelilingi pernyataan-pernyataan dalam sebuah fungsi adalah salah satu contoh yang jelas; tanda kurung kurawal di sekitar beberapa pernyataan setelah if, else, while, atau for adalah contoh lainnya. Tidak ada titik koma setelah tanda kurung kurawal kanan yang mengakhiri sebuah blok.
+
+## if-else
+statement if-else digunakan untuk menyatakan pilihan, Formally, Syntaxnya ditulis seperti berikut:
+```C
+if (expression)
+    statement1
+else
+    statement2
+```
+dimana bagian else bersifat opsional. **expression tersebut dievaluasi; jika bernilai true (yaitu, jika expression menghasilkan nilai bukan 0), statement1 akan di eksekusi. Jika bernilai false (expression menghasilkan nilai 0)** dan jika ada bagian else, maka statement2 yang akan dieksekusi sebagai gantinya.
+
+Dikarenakan if menguji nilai numerik dari sebuah expression, beberapa shortcut dalam penulisan diperbolehkan.
+```
+    if (expression)
+```
+daripada
+```
+    if (expression != 0)
+```
+Terkadang penulisan seperti ini terlihat lebih natural dan jelas dan terkadang juga bisa jadi sulit dipahami.
+
+Dikarenakan bagian else dari sebuah if-else bersifat opsional, maka akan terjadi ambiguitas ketika kita menulis nested if berturut-turut, tetapi hanya menyediakan 1 else. Sebagai contoh
+```
+if(n > 0)
+    if (a > b)
+        z = a;
+    else
+        z = b;
+```
+
+Untuk menyelesaikan keambiguitasan tersebut, pencipta bahasa C menetapkan satu aturan baku:
+"**Sebuah else akan selalu dipasangkan dengan if terdekat sebelumnya yang belum memiliki pasangan else.**"
+
+jadi walaupun kita mengubah identasi nya dalam contoh tersebut else akan selalu jadi milik child if yang berada pada nested if tersebut.
+Lalu bagaimana jika kita menginginkan else nya itu untuk if yang berada di luar bukan yang didalam nestednya?
+solusinya yaitu dengan menambahkan else agar membentuk pasangan if-else yang padu.
+
+```
+if (n > 0)
+    if (a > b)
+        z = a;
+    else
+        //statemet;
+else
+    z = b;
+```
+
+namun bagaimana jika kita tida ingin mennambahkan else untuk if yang berada di dalam nested tersebut
+kita harus menggunakan block {} untuk memaksakan asosiasi if elsenya.
+
+```
+ if (n > 0) {
+    if (a > b)
+        z = a;
+ }
+ else
+    z = b;
+```
+
+best practice adalah kita selalu menggunakan block untuk if yang statementnya kompleks, sperti memiliki nested if atau logika statemenya yang panjang.
+agar kode lebih mudah dibaca dan mempermudah proses debugging contoh.
+``` C
+if (expression) {
+    statement;
+
+    if (expression) {
+        statement;
+        ...
+    }
+}
+else {
+    statement
+}
+```
+
+hanya gunakan if dalam bentuk statement hanya jika statement yang dijalakan didalam if tersebut sederhana, seperti hanya 1 baris.
+
+## else-if
+
+Lalu bagaimana jika kita tidak ingin hanya mengcek satu pilihan saja ? contohnya seperti pada nilai kita tidak ingin kan kalo misalkan nilai diatas 85 dianggap A namun sellain itu dianggap E.
+else-if ada cara untuk membuat beberapa pilihan. tiap expression di evalluasi dalam urutan, jika expresi bernilai benar maka statement yang berasosisasi akan dijalankan, dan akan mengabaikan pilihan lain.
+
+bentuknya:
+```
+ if (expression)
+    statement
+ else if (expression)
+    statement
+ else if (expression)
+    statement
+ else if (expression)
+    statement
+ else
+    statement
+```
+
+else diakhir mengatakan "jika tidak untuk semua kondisi diatas" atau kasus default di mana tidak ada kondisi lain yang terpenuhi. atau suatu pengaman ketika ada kondisi "impossible"
+

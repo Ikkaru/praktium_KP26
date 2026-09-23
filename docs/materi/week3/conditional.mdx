@@ -4,19 +4,18 @@ description: "Pengenalan Conditional pada Bahasa C"
 ---
 
 # Control Flow: Conditional
-Control flow adalah bagaimana kita mendefinisikan bahasa untuk menentukan bagaimana urutan proses komputasi dilakukan.
+Sejauh ini, program yang kita tulis berjalan secara **sekuensial** artinya komputer mengeksekusi kode instruksi baris per baris secara berurutan dari atas ke bawah tanpa ada instruksi yang dilewati.
+Namun dalam kehidupan nyata, kita sering kali dihadapkan pada situasi di mana suatu tindakan hanya boleh dilakukan **jika suatu syarat tertentu terpenuhi**.
+
+Control flow adalah bagaimana kita mendefinisikan menggunakan bahasa untuk menentukan bagaimana urutan proses komputasi dilakukan.
 
 Salah satu konsep paling fundamental dalam pemrograman adalah adanya operasi kondisional.
 Konsep ini memungkinkan **program untuk melakukan operasi atau mengambil keputusan berdasarkan beberapa pilihan atau kondisi**.
 
 Pada pertemuan sebelumnya, kita telah mempelajari operator dan expression. Kita mengetahui bahwa operasi relational dan logical akan menghasilkan nilai kebenaran 1 untuk benar dan 0 untuk salah.
 
-Sejauh ini, program yang kita tulis berjalan secara **sekuensial** artinya komputer mengeksekusi kode instruksi baris per baris secara berurutan dari atas ke bawah tanpa ada instruksi yang dilewati.
-
-Namun dalam kehidupan nyata, kita sering kali dihadapkan pada situasi di mana suatu tindakan hanya boleh dilakukan **jika suatu syarat tertentu terpenuhi**.
-
 ## Statements and Blocks
-Statement adalah berisi instruksi atau perintah yang menandakan suatu deklarasi, tindakan, atau tugas tertentu.
+**Statement adalah berisi instruksi atau perintah yang menandakan suatu deklarasi, tindakan, atau tugas tertentu.**
 Contoh statement yang pernah kita temui yaitu:
 ```c
 int x = 0;
@@ -30,7 +29,7 @@ Tanda kurung kurawal `{` dan `}` digunakan untuk mengelompokkan deklarasi dan st
 
 ## if-else
 Statement if-else digunakan untuk menyatakan pilihan. Formally, syntaxnya ditulis seperti berikut:
-```c
+```
 if (expression)
     statement1;
 else
@@ -39,11 +38,11 @@ else
 Dimana bagian else bersifat opsional. **Expression tersebut dievaluasi; jika bernilai true (yaitu, jika expression menghasilkan nilai bukan 0), statement1 akan dieksekusi. Jika bernilai false (expression menghasilkan nilai 0)** dan jika ada bagian else, maka statement2 yang akan dieksekusi sebagai gantinya.
 
 Dikarenakan if menguji nilai numerik dari sebuah expression, beberapa shortcut dalam penulisan diperbolehkan.
-```c
+```
     if (expression)
 ```
 daripada
-```c
+```
     if (expression != 0)
 ```
 Terkadang penulisan seperti ini terlihat lebih natural dan jelas, dan terkadang juga bisa jadi sulit dipahami.
@@ -191,3 +190,6 @@ Sifat *fall-through* pada `switch` ini ibarat pedang bermata dua:
 Kecuali digunakan dengan sengaja untuk menggabungkan label seperti contoh di atas, *fall-through* harus digunakan seperlunya saja dan sebaiknya diberi komentar penjelas.
 
 Sebagai praktik penulisan kode yang baik (*good form*), biasakan untuk selalu meletakkan `break` di akhir `case` paling bawah (dalam hal ini pada klausa `default`), meskipun secara logika tidak diperlukan karena blok `switch` toh akan segera berakhir. Suatu hari nanti, ketika Anda atau rekan Anda menambahkan `case` baru di bagian paling bawah, kebiasaan pemrograman defensif (*defensive programming*) ini akan menyelamatkan program Anda dari *bug* yang sulit dilacak.
+
+#### Reference
+Kernighan, B. W., & Ritchie, D. M. (1978). The C programming language. https://bvbr.bib-bvb.de:443/F?func=service&doc_library=BVB01&local_base=BVB01&doc_number=001351831&sequence=000002&line_number=0001&func_code=DB_RECORDS&service_type=MEDIA

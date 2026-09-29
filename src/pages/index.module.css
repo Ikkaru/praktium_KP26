@@ -47,7 +47,7 @@
 .codePattern span:nth-child(2) {
   font-size: 0.7em;
   opacity: 0.55;
-  transform: rotate(22deg) translateY(-0.8rem);
+  transform: rotate(22deg) translateY(-2.8rem);
   animation-duration: 5.5s;
   animation-delay: -1.5s;
 }
@@ -85,7 +85,7 @@
 .codePattern span:nth-child(7) {
   font-size: 1.3em;
   color: var(--ifm-color-primary-light);
-  transform: rotate(9deg) translateY(-0.7rem);
+  transform: rotate(9deg) translate(11rem, 3rem);
   animation-duration: 7.5s;
 }
 
@@ -115,7 +115,7 @@
 .codePattern span:nth-child(11) {
   font-size: 1.5em;
   color: var(--ifm-color-primary-light);
-  transform: rotate(27deg) translateY(-0.4rem);
+  transform: rotate(27deg) translateY(-1.9rem);
   animation-duration: 9.5s;
   animation-delay: -2s;
 }

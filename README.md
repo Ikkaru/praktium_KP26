@@ -35,3 +35,32 @@ title: My document title
 <br>
 H1 atau Heading 1 otomatis akan menjadi judul dari docs tersebut
 
+## Source code praktikum
+
+Source code disimpan di repository terpisah dengan struktur berikut:
+
+```
+Kelas A/week1/
+Kelas A/week2/
+Kelas B/week1/
+Kelas B/week2/
+```
+
+Saat website dibuat, script `prebuild` membaca folder tersebut melalui GitHub Contents API.
+Halaman materi hanya menampilkan tombol untuk kelas yang memiliki isi pada week yang sama.
+
+Untuk mengaktifkan discovery, konfigurasi [source-code.config.mjs](source-code.config.mjs):
+
+```js
+export const sourceCodeConfig = {
+	repositoryOwner: 'nama-owner',
+	repositoryName: 'nama-repository',
+	repositoryBranch: 'main',
+	classes: ['Kelas A', 'Kelas B'],
+};
+```
+
+Repository source harus public jika `GITHUB_TOKEN` tidak diatur. `GITHUB_TOKEN` opsional hanya dipakai saat build dan tidak dikirim ke browser.
+
+Karena situs ini menghasilkan file statis, push ke repository source perlu memicu deploy hook atau workflow deployment repository ini. Setelah build selesai, tombol akan tersedia tanpa perubahan manual pada file materi.
+

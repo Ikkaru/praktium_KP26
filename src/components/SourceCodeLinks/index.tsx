@@ -28,7 +28,7 @@ export default function SourceCodeLinks(): React.ReactNode {
             key={className}
             target="_blank"
             rel="noopener noreferrer">
-            Source Code {className}
+            {className}
           </a>
         ))}
       </div>

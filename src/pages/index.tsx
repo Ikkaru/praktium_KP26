@@ -13,6 +13,23 @@ function HomepageHeader() {
   const {siteConfig} = useDocusaurusContext();
   return (
     <header className={styles.heroBanner}>
+      <div className={styles.codePattern} aria-hidden="true">
+        <span>{'</>'}</span>
+        <span>{'{ }'}</span>
+        <span>01</span>
+        <span>{'//'}</span>
+        <span>{'&&'}</span>
+        <span>{'</>'}</span>
+        <span>{'{ }'}</span>
+        <span>101</span>
+        <span>{'//'}</span>
+        <span>{'&&'}</span>
+        <span>{'{ }'}</span>
+        <span>01</span>
+        <span>{'</>'}</span>
+        <span>{'&&'}</span>
+        <span>{'//'}</span>
+      </div>
       <div className={clsx('container', styles.heroContainer)}>
         <div className={styles.heroContent}>
           {/* Left Column: Heading & CTAs */}

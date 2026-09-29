@@ -1,13 +1,180 @@
 
 .heroBanner {
   position: relative;
+  isolation: isolate;
   padding: 4.5rem 0 4rem;
   background-color: var(--ifm-background-color);
+  overflow: hidden;
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
 }
 
 [data-theme='dark'] .heroBanner {
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.codePattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: center;
+  justify-items: center;
+  padding: 1.5rem 4%;
+  color: var(--ifm-color-primary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: clamp(1.25rem, 2.2vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.11;
+  transform: rotate(-8deg) scale(1.15);
+  user-select: none;
+  animation: patternDrift 24s ease-in-out infinite alternate;
+}
+
+.codePattern span {
+  display: inline-block;
+  animation: symbolFloat 7s ease-in-out infinite alternate;
+}
+
+.codePattern span:nth-child(1) {
+  font-size: 1.45em;
+  transform: rotate(-18deg) translate(-0.4rem, 0.8rem);
+  animation-duration: 8s;
+}
+
+.codePattern span:nth-child(2) {
+  font-size: 0.7em;
+  opacity: 0.55;
+  transform: rotate(22deg) translateY(-0.8rem);
+  animation-duration: 5.5s;
+  animation-delay: -1.5s;
+}
+
+.codePattern span:nth-child(3) {
+  font-size: 1.2em;
+  color: var(--ifm-color-primary-light);
+  transform: rotate(-7deg) translateY(1.2rem);
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+.codePattern span:nth-child(4) {
+  font-size: 0.85em;
+  transform: rotate(31deg) translate(0.6rem, -1rem);
+  animation-duration: 6.5s;
+  animation-delay: -4s;
+}
+
+.codePattern span:nth-child(5) {
+  font-size: 1.55em;
+  opacity: 0.75;
+  transform: rotate(-26deg) translateY(0.5rem);
+  animation-duration: 10s;
+  animation-delay: -1s;
+}
+
+.codePattern span:nth-child(6) {
+  font-size: 0.6em;
+  transform: rotate(14deg) translate(-0.7rem, -0.5rem);
+  animation-duration: 5s;
+  animation-delay: -2.5s;
+}
+
+.codePattern span:nth-child(7) {
+  font-size: 1.3em;
+  color: var(--ifm-color-primary-light);
+  transform: rotate(9deg) translateY(-0.7rem);
+  animation-duration: 7.5s;
+}
+
+.codePattern span:nth-child(8) {
+  font-size: 0.8em;
+  opacity: 0.6;
+  transform: rotate(-34deg) translate(0.8rem, 1rem);
+  animation-duration: 6s;
+  animation-delay: -3.5s;
+}
+
+.codePattern span:nth-child(9) {
+  font-size: 1.1em;
+  transform: rotate(18deg) translateY(0.6rem);
+  animation-duration: 8.5s;
+  animation-delay: -4.5s;
+}
+
+.codePattern span:nth-child(10) {
+  font-size: 0.65em;
+  opacity: 0.5;
+  transform: rotate(-12deg) translate(-0.5rem, -1.1rem);
+  animation-duration: 5.75s;
+  animation-delay: -0.5s;
+}
+
+.codePattern span:nth-child(11) {
+  font-size: 1.5em;
+  color: var(--ifm-color-primary-light);
+  transform: rotate(27deg) translateY(-0.4rem);
+  animation-duration: 9.5s;
+  animation-delay: -2s;
+}
+
+.codePattern span:nth-child(12) {
+  font-size: 0.75em;
+  transform: rotate(-29deg) translate(0.4rem, 0.9rem);
+  animation-duration: 6.75s;
+  animation-delay: -3.25s;
+}
+
+.codePattern span:nth-child(13) {
+  font-size: 1.15em;
+  opacity: 0.8;
+  transform: rotate(-15deg) translateY(0.8rem);
+  animation-duration: 8.25s;
+  animation-delay: -1.25s;
+}
+
+.codePattern span:nth-child(14) {
+  font-size: 0.58em;
+  transform: rotate(38deg) translate(-0.8rem, -0.7rem);
+  animation-duration: 5.25s;
+  animation-delay: -4.25s;
+}
+
+.codePattern span:nth-child(15) {
+  font-size: 1.35em;
+  opacity: 0.65;
+  transform: rotate(-22deg) translateY(-0.9rem);
+  animation-duration: 7.25s;
+  animation-delay: -2.75s;
+}
+
+@keyframes patternDrift {
+  from {
+    transform: rotate(-8deg) scale(1.15) translate3d(-1.5%, -1%, 0);
+  }
+
+  to {
+    transform: rotate(-4deg) scale(1.2) translate3d(1.5%, 1%, 0);
+  }
+}
+
+@keyframes symbolFloat {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codePattern,
+  .codePattern span {
+    animation: none;
+  }
 }
 
 /* --- Container & Split Grid --- */

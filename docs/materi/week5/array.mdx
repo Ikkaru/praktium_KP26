@@ -8,7 +8,8 @@ import MemoryGrid, {
   MemoryVariable,
   PointerMemory,
   ArrayMemory,
-  ArrayInMemory
+  ArrayInMemory,
+  PointerToArray
 } from '@site/src/components/MemoryGrid';
 
 # Array and Basic Pointer
@@ -314,20 +315,13 @@ Inilah juga alasan indeks dimulai dari `0`: offset `0` berarti tidak bergeser, t
 
 Perhatikan bahwa `+ 1` di sini bukan berarti maju 1 Byte, melainkan maju **1 elemen**. Karena `nilai` bertipe `int*`, compiler tahu setiap langkah berukuran `sizeof(int)` yaitu 4 Byte. Jika tipenya `char`, satu langkah berukuran 1 Byte. Tipe data dari pointer menentukan besar langkahnya, walaupun ukuran pointer itu sendiri selalu sama.
 
-### Pointer dapat dipakai seperti Array
 
-Berlakunya pun dua arah. Pointer biasa yang menyimpan alamat sebuah Array dapat memakai notasi `[]`:
-
-```C
-int *p = nilai; // p menyimpan alamat elemen pertama, sama seperti nilai
-
-printf("%d\n", p[2]);      // 90, sama seperti nilai[2]
-printf("%d\n", *(p + 2));  // 90 juga
-```
-
-Bahkan loop yang biasanya memakai indeks dapat ditulis dengan pointer:
+Sebagai contoh kalian dapat melakukan:
 
 ```C
+*(nilai + 1) = 100;  //Mengubah elemen di indeks ke 1 menjadi 100
+
+// Mencetak elemen di dalam array
 for (int i = 0; i < 5; i++) {
     printf("%d ", *(nilai + i)); // sama seperti nilai[i]
 }
@@ -338,11 +332,114 @@ for (int i = 0; i < 5; i++) {
 Walaupun nama Array berperilaku seperti pointer, ia **bukan variable**. Ia tidak bisa di-assign atau digeser:
 
 ```C
-int *p = nilai; // benar, p adalah variable pointer
-nilai = p;      // salah, nilai bukan variable
-nilai++;        // salah, alamat awal Array bersifat tetap
-p++;            // benar, p boleh digeser ke elemen berikutnya
+nilai = p;                // Dilarang, nilai bukan variable
+nilai = nilai + 2;        // Dilarang, alamat awal Array bersifat tetap
 ```
+### Pointer Referencing to Array
+Kita dapat membuat sebuah variable pointer yang menyimpan alamat dari elemen pertama array
+sebagai contoh:
+
+```
+int *p = nilai; 
+```
+
+
+
+<PointerToArray name="nilai" size={6} />
+
+sekarang variable p dapat memiliki behaviour yang sama seperti array
+
+Karena `p` menyimpan alamat elemen pertama, yaitu alamat yang sama dengan `nilai`, maka semua cara akses yang bisa kita lakukan terhadap `nilai` juga bisa kita lakukan terhadap `p`.
+
+#### p dapat di-index
+
+Sama seperti array, kita bisa menulis `p[i]` untuk mengakses elemen ke-i:
+
+```C
+int nilai[5] = {70, 85, 90, 75, 88};
+int *p = nilai;
+
+printf("%d\n", p[0]);  // 70, sama seperti nilai[0]
+printf("%d\n", p[3]);  // 75, sama seperti nilai[3]
+```
+
+`p[i]` berarti "nilai yang berada `i` langkah setelah alamat yang disimpan `p`", persis seperti `nilai[i]`.
+
+#### p dapat di-dereference
+
+Sama seperti pointer pada umumnya, kita bisa membuka isinya dengan `*`:
+
+```C
+printf("%d\n", *p);   // 70, sama seperti nilai[0]
+```
+
+#### p dapat mengubah isi array
+
+Karena `p` dan `nilai` menunjuk ke memori yang sama, perubahan lewat `p` langsung terlihat juga di `nilai`:
+
+```C
+p[1] = 95;
+
+printf("%d\n", nilai[1]);  // 95
+// Array sekarang = {70, 95, 90, 75, 88}
+```
+
+Begitu pun sebaliknya, mengubah `nilai[1]` akan mengubah `p[1]`.
+
+#### p dapat digeser, berbeda dengan nama array
+
+Ini kelebihan `p` dibanding nama array. Pada bagian sebelumnya kita tidak bisa menulis `nilai++`, tetapi variable pointer `p` boleh:
+
+```C
+p++;  // p sekarang maju satu elemen, menunjuk ke nilai[1]
+
+printf("%d\n", *p);    // 95
+printf("%d\n", p[0]);  // 95, indeks 0 sekarang dihitung dari posisi baru
+printf("%d\n", p[-1]); // 70, boleh mundur karena kita masih di dalam array
+```
+
+Dengan menggeser `p`, kita memindahkan "titik awal" penghitungan indeks. Inilah alasan `p` dapat dipakai untuk menelusuri array sedikit demi sedikit.
+
+#### Menelusuri array dengan p
+
+Sebagai contoh kalian dapat melakukan:
+
+```C
+int nilai[5] = {70, 85, 90, 75, 88};
+int *p = nilai;
+
+for (int i = 0; i < 5; i++) {
+    printf("%d ", p[i]);
+}
+
+// Output
+// 70 85 90 75 88
+```
+
+:::warning
+Ada satu hal yang **tidak** diwarisi `p` dari array: **pengetahuan tentang panjang array**. Array adalah memori utuh, sedangkan `p` hanya menyimpan satu alamat:
+
+```C
+printf("%zu\n", sizeof(nilai));  // 20, ukuran seluruh array (5 x 4)
+printf("%zu\n", sizeof(p));      // 8,  ukuran pointer saja (sistem 64-bit)
+```
+
+Karena itu `p` tidak tahu kapan ia melewati batas array, dan loop yang memakai `p` harus diberi batas secara eksplisit. Mengakses `p[5]` atau menggeser `p` terlalu jauh tetap menyebabkan *undefined behavior*.
+:::
+
+:::tip
+Ringkasan perilaku `p` vs `nilai`:
+
+| Perilaku | `nilai` (nama array) | `p` (variable pointer) |
+|----------|----------------------|------------------------|
+| Di-index `p[i]` / `nilai[i]` | Ya | Ya |
+| Di-dereference `*p` | Ya (`*nilai`) | Ya |
+| Mengubah isi array | Ya | Ya |
+| Di-assign ulang (`= ...`) | Tidak | Ya |
+| Digeser (`++`, `+=`) | Tidak | Ya |
+| `sizeof` = ukuran array | Ya | Tidak, hanya ukuran pointer |
+:::
+
 
 
 

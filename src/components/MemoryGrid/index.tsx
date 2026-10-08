@@ -74,3 +74,4 @@ export { default as MemoryVariable } from '../MemoryVariable';
 export { default as PointerMemory } from '../PointerMemory';
 export { default as ArrayMemory } from '../ArrayMemory';
 export { default as ArrayInMemory } from '../ArrayInMemory';
+export { default as PointerToArray } from '../PointerToArray';

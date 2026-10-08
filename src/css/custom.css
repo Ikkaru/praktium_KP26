@@ -17,12 +17,24 @@
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 
+/* Light mode: background hijau muda, jadi teks harus gelap agar tetap terbaca */
 ::selection {
+  background-color: rgba(165, 214, 167, 0.4);
+  color: #000000 !important;
+}
+
+::-moz-selection {
+  background-color: rgba(165, 214, 167, 0.4);
+  color: #000000 !important;
+}
+
+/* Dark mode: background gelap, teks putih tetap kontras */
+[data-theme='dark'] ::selection {
   background-color: rgba(165, 214, 167, 0.4);
   color: #ffffff !important;
 }
 
-::-moz-selection {
+[data-theme='dark'] ::-moz-selection {
   background-color: rgba(165, 214, 167, 0.4);
   color: #ffffff !important;
 }

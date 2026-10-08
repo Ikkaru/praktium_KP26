@@ -1,0 +1,21 @@
+.container {
+  width: 100%;
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+}
+
+.svgGrid {
+  width: 100%;
+  max-width: 850px;
+  height: auto;
+  display: block;
+}
+
+.gridLine {
+  stroke: #000000;
+}
+
+[data-theme='dark'] .gridLine {
+  stroke: #a3e635; /* Kuning kehijauan */
+}

@@ -1,0 +1,40 @@
+.container {
+  width: 100%;
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+}
+
+.svgGrid {
+  width: 100%;
+  max-width: 850px;
+  height: auto;
+  display: block;
+}
+
+.gridLine {
+  stroke: #000000;
+}
+
+.value {
+  fill: #000000;
+  font-family: var(--ifm-font-family-base, system-ui), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.label {
+  fill: #000000;
+  font-family: var(--ifm-font-family-base, system-ui), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .gridLine {
+  stroke: #a3e635; /* Kuning kehijauan */
+}
+
+[data-theme='dark'] .value,
+[data-theme='dark'] .label {
+  fill: #a3e635;
+}

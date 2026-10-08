@@ -1,0 +1,348 @@
+---
+sidebar_position: 1
+description: "Pengenalan Array dan dasar Pointer"
+---
+
+import MemoryGrid, {
+  LinearMemory,
+  MemoryVariable,
+  PointerMemory,
+  ArrayMemory,
+  ArrayInMemory
+} from '@site/src/components/MemoryGrid';
+
+# Array and Basic Pointer
+Pada C, ada hubungan kuat antara Array dan Pointer, sehingga Pointer dan Array harus dibahas secara bersamaan
+
+## Memory and Addresses
+Mari kita mulai dengan gambaran sederhana bagaimana data sementara disimpan di dalam komputer. Pada umumnya data sementara, seperti nilai atau deklarasi variabel pada komputer disimpan di dalam sel memori yang yang diberi nomor atau alamat secara berurutan yang biasanya terdapat pada perangkat keras Main memory (RAM)
+
+Sel-sel tersebut dapat direpresentasikan seperti kotak-kotak kecil berikut :
+
+<MemoryGrid />
+
+Kita misalkan satu kotak tersebut merepresentasikan **1 byte** di dalam memori.
+
+Setiap byte memory memiliki alamat untuk memenentukan lokasi dari memori tersebut. yang lokasi tersebut di tulis dengan notasi **hexadesimal** (base-16) 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D, E , F.
+Agar tidak menimbulkan ambiguitas ketika memiliki dua digit atau lebih hexadesimal seperti 1 0 yang angka desimalnya seharusnya 11, namun jika kita tidak mengetahui bahwa angka tersebut ditulis dalam notasi hexadesimal kita akan mengiranya sebagai angka desimal 10.
+Untuk mengatasi hal tersebut kita menambahkan prefix 0x didepan sebagai penanda bahwa angka tersebut dalam notasi hexadesimal.
+
+<LinearMemory />
+
+Ketika kita menginisialisasi sebuah variabel misalnya
+```C
+int N = 26;
+```
+
+variable tersebut akan disimpan di dalam memori, di lokasi **random**
+dengan ukuran 4 Byte 
+
+<MemoryVariable />
+
+Seperti yang kita ketahui pada pertemuan pertama **Variable** adalah nama lokasi penyimpanan di memori
+
+Ketika kita memanggil variable N, misalnya pada
+
+```C
+printf("%d", N);
+```
+
+Komputer akan menuju lokasi tersebut didalam memori kemudian mengembalikan nilainya yaitu 26 dan mencetaknya menggunakan function printf
+
+Seperti yang kita ingat kita ingat kita pernah menggunakan simbol `&` (Ampersand) pada scanf simbol `&` untuk mengatakan "at the address of".
+
+sebagai contoh:
+
+```C
+scanf("%d", &N)
+```
+
+
+Sebenarnya simbol `&` mengembalikan alamat dari sebuah variable, pada kasus tersebut mengembalikan alamat dari lokasi variable N
+
+Kita pun dapat melihat alamat yang dikembalikannya dengan mencetaknya menggunakan printf
+
+```C
+printf("%p", &N);
+```
+
+Outputnya adalah berupa alamat dari variable N dalam format notasi hexadesimal
+
+
+## Pointers
+Singkatnya **Pointer adalah variable yang menyimpan alamat dari variable lain.**
+
+Jika variabel biasa menyimpan nilai secara langsung, pointer menyimpan **lokasi** dari nilai tersebut di memori. Ia bekerja seperti "penunjuk" yang menunjukkan di mana sebuah data berada.
+
+### Referencing
+Untuk membuat sebuah pointer, Kita tinggal membuat suatu variable yang memiliki tipe data yang sama dengan variable yang alamatnya ingin kita simpan, dan menambahkan simbol `*` Asterisk di depan nama variablenya:
+
+```C
+int *p;
+```
+
+Pernyataan di atas berarti `p` adalah sebuah pointer yang menunjuk ke tipe `int`. Tanda `*` di sini bukan operator, melainkan bagian dari deklarasi **Referencing** yang menandakan bahwa `p` adalah pointer, bukan variabel biasa.
+
+Untuk menyimpan alamat dari sebuah variabel ke dalam pointer, kita gunakan operator `&` yang mengembalikan alamat dari variable:
+
+```C
+p = &N;
+```
+
+<PointerMemory />
+
+Sekarang `p` menyimpan alamat dari `N`. Jika kita cetak:
+
+```C
+printf("%p", p);
+```
+
+Outputnya akan sama dengan `printf("%p", &N);`
+
+### Dereferencing
+
+Untuk mengakses nilai yang ditunjuk oleh pointer, kita gunakan operator `*` (disebut **dereference**):
+
+```C
+printf("%d", *p);
+```
+
+Outputnya adalah `26`, karena `*p` berarti "nilai yang berada di alamat yang disimpan oleh `p`".
+
+Kita pun dapat mengubah nilai di variable N, dengan dereference `*p`
+
+```C
+*p = 67; // Nilai N sekarang adalah 67
+```
+
+:::tip
+
+Perhatikan bahwa `*` memiliki dua makna berbeda tergantung konteks:
+- Jika Pada deklarasi `int *p;` → Referencing
+- Jika Pada expression `*p` → Dereferencing
+:::
+
+### Ukuran Pointer
+
+Semua pointer memiliki **ukuran yang sama** terlepas dari tipe data yang ditunjuk. Ukuran pointer ditentukan oleh arsitektur sistem, bukan oleh tipe data yang ditunjuk:
+
+| Arsitektur | Ukuran Pointer | Penjelasan |
+|------------|----------------|------------|
+| 32-bit | 4 byte | Alamat memori direpresentasikan dalam 32 bit |
+| 64-bit | 8 byte | Alamat memori direpresentasikan dalam 64 bit |
+
+Karena pointer menyimpan **alamat memori**, ukurannya sama dengan ukuran alamat pada arsitektur tersebut. Tipe data yang ditunjuk (`int`, `char`, `float`, dll) tidak memengaruhi ukuran pointer itu sendiri.
+
+Kita dapat memverifikasi hal ini dengan operator `sizeof`:
+
+```C
+printf("sizeof(int*)  = %zu\n", sizeof(int*));
+printf("sizeof(char*) = %zu\n", sizeof(char*));
+printf("sizeof(float*)= %zu\n", sizeof(float*));
+printf("sizeof(void*) = %zu\n", sizeof(void*));
+```
+
+Output pada sistem 64-bit:
+
+```
+sizeof(int*)  = 8
+sizeof(char*) = 8
+sizeof(float*)= 8
+sizeof(void*) = 8
+```
+
+Semua menghasilkan `8` byte, karena pada sistem 64-bit semua alamat memori berukuran 8 byte.
+
+---
+
+## Array
+**Array adalah kumpulan elemen yang memiliki tipe data sama dan disimpan secara berurutan di memori.** 
+
+### Why Need Array?
+
+Mari kita misalkan kita ingin menyimpan nilai ujian 5 mahasiswa:
+
+```C
+int n1 = 70, n2 = 85, n3 = 90, n4 = 75, n5 = 88;
+```
+
+Cara tersebut masih bisa untuk 5 data. Bagaimana jika datanya 100? 1000?
+Kita akan kewalahan membuat variabel satu per satu.
+Untuk mengatasi hal tersebut kita gunakan Array, cukup satu nama untuk semua nilai:
+```C
+int nilai[5] = {70, 85, 90, 75, 88};
+```
+
+### Declaration of an Array
+
+```
+dataType identifier[arraySize];
+```
+
+Sebagai contoh:
+```C
+int a[10];
+```
+Membuat sebuah array berukuran 10 yang menyimpan integer
+<ArrayMemory name="a" size={10} />
+
+Kita juga dapat menginisialisasi langsung elemen dari array-nya dengan menggunakan `{}`
+
+Sebagai Contoh:
+```C
+int nilai[5] = {70, 85, 90, 75, 88};
+```
+Statement tersebut langsung membuat array bernama nilai berukuran 5 dengan nilai awal yang kita masukkan di dalam `{}`
+
+<ArrayMemory name="nilai" size={5} values={['70', '85', '90', '75', '88']} collapsed={false} />
+
+kita juga bisa membuat array seperti ini:
+```C
+int suhu[] = {30, 25, 24, 35, 38, 10};
+```
+<ArrayMemory name="suhu" size={6} values={['30', '25', '24', '35', '38', '10']} collapsed={false} />
+yang otomatis membuat array dengan ukuran sesuai dengan banyaknya elemen yang kita masukan pada inisialisasi
+
+:::note
+Ketika array hanya dideklarasikan dan tidak diinisialisasi, ukuran array tidak boleh kosong
+:::
+
+
+### Indexing
+Untuk menentukan posisi dari elemen, array menggunakan **index**, yaitu angka urutan posisi elemen di dalam array.
+**Di C, Index dimulai dari 0.**
+
+Notasi `namaArray[i]` mengacu pada elemen ke-i di array.
+
+Sebagai contoh pada array suhu sebelumnya, misalnya kita ingin mengakses elemen ke dua di dalam array tersebut.
+```c
+// suhu[1] -> Mengembalikan nilai suhu pada elemen indeks ke 1
+
+printf("%d", suhu[1]); // Output: 25
+```
+
+kita juga dapat mengubah nilai elemen menggunakan indexing:
+```C
+suhu[1] = 39     // Array Suhu = [30 39 24 35 38 10]
+```
+
+Menggunakan for loop untuk mencetak seluruh nilai dari Array:
+```C
+int nilai[10] = {80, 89, 88, 87, 86, 85, 84, 73, 92, 91}
+
+for (int i = 0; i < 10; i++) {
+    printf("%d ", nilai[i]);
+}
+
+// Output
+// 80 89 88 87 86 85 84 73 92 91
+```
+
+
+Kita dapat memanfaatkan ``sizeof()`` untuk mengetahui jumlah elemen dari array tanpa perlu menghitungnya secara manual.
+
+`sizeof()` mengembalikan ukuran dalam satuan **Byte**. Karena array tersimpan berurutan, kita dapat membagi ukuran seluruh array dengan ukuran satu elemen:
+
+```C
+int nilai[10] = {80, 89, 88, 87, 86, 85, 84, 73, 92, 91};
+
+printf("Ukuran total : %zu\n", sizeof(nilai));       // 40
+printf("Ukuran elemen: %zu\n", sizeof(nilai[0]));    // 4
+
+size_t jumlah = sizeof(nilai) / sizeof(nilai[0]);
+printf("Jumlah elemen: %zu\n", jumlah);              // 10
+```
+
+Dengan begitu batas loop-nya pun dapat ditulis otomatis:
+
+```C
+for (size_t i = 0; i < sizeof(nilai) / sizeof(nilai[0]); i++) {
+    printf("%d ", nilai[i]);
+}
+
+// Output
+// 80 89 88 87 86 85 84 73 92 91
+```
+
+
+:::warning
+Mengaksees index array yang elemenya kosong atau melebihi ukuran arraynya menyebabkan undefined behaviour
+:::
+
+
+## Relationship between arrays and pointers
+Singkatnya **nama variable array adalah alamat dari elemen pertama array tersebut.**
+
+Mari kita misalkan kita memiliki Array berikut:
+
+```C
+int nilai[5] = {70, 85, 90, 75, 88};
+```
+
+<ArrayInMemory name="nilai" values={['70', '85', '90', '75', '88']} highlight={[2]} />
+
+Ketika kita menulis `nilai` tanpa indeks, yang kita dapatkan bukanlah seluruh isi Array, melainkan **alamat** dari elemen pertamanya. Kita dapat membuktikannya dengan mencetak keduanya menggunakan `%p`:
+
+```C
+printf("%p\n", nilai);
+printf("%p\n", &nilai[0]);
+```
+
+Output keduanya akan sama, karena berlaku:
+
+```C
+nilai == &nilai[0]
+```
+
+Seperti pointer `p` yang menunjuk ke `N` pada awal materi, `nilai` menunjuk ke `nilai[0]`. Bedanya, `nilai` menunjuk ke **deretan** nilai yang tersimpan berurutan, bukan ke satu nilai saja.
+
+### Indexing sebenarnya adalah Pointer Arithmetic
+
+Karena `nilai` adalah alamat awal, notasi `nilai[i]` sebenarnya hanyalah cara singkat dari operasi pointer:
+
+```C
+nilai[0] == *(nilai + 0) // 70
+nilai[1] == *(nilai + 1) // 85
+nilai[2] == *(nilai + 2) // 90
+nilai[3] == *(nilai + 3) // 75
+nilai[4] == *(nilai + 4) // 88
+```
+
+`nilai[i]` artinya "nilai yang berada `i` langkah setelah alamat awal". **indexing dan pointer arithmetic adalah dua notasi untuk hal yang sama**.
+
+Inilah juga alasan indeks dimulai dari `0`: offset `0` berarti tidak bergeser, tepat di elemen pertama.
+
+Perhatikan bahwa `+ 1` di sini bukan berarti maju 1 Byte, melainkan maju **1 elemen**. Karena `nilai` bertipe `int*`, compiler tahu setiap langkah berukuran `sizeof(int)` yaitu 4 Byte. Jika tipenya `char`, satu langkah berukuran 1 Byte. Tipe data dari pointer menentukan besar langkahnya, walaupun ukuran pointer itu sendiri selalu sama.
+
+### Pointer dapat dipakai seperti Array
+
+Berlakunya pun dua arah. Pointer biasa yang menyimpan alamat sebuah Array dapat memakai notasi `[]`:
+
+```C
+int *p = nilai; // p menyimpan alamat elemen pertama, sama seperti nilai
+
+printf("%d\n", p[2]);      // 90, sama seperti nilai[2]
+printf("%d\n", *(p + 2));  // 90 juga
+```
+
+Bahkan loop yang biasanya memakai indeks dapat ditulis dengan pointer:
+
+```C
+for (int i = 0; i < 5; i++) {
+    printf("%d ", *(nilai + i)); // sama seperti nilai[i]
+}
+```
+
+### Perbedaan penting: nama Array bukan variable
+
+Walaupun nama Array berperilaku seperti pointer, ia **bukan variable**. Ia tidak bisa di-assign atau digeser:
+
+```C
+int *p = nilai; // benar, p adalah variable pointer
+nilai = p;      // salah, nilai bukan variable
+nilai++;        // salah, alamat awal Array bersifat tetap
+p++;            // benar, p boleh digeser ke elemen berikutnya
+```
+
+
+

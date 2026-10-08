@@ -1,0 +1,64 @@
+.container {
+  width: 100%;
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 0;
+}
+
+.container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.container::-webkit-scrollbar-thumb {
+  background: var(--ifm-color-emphasis-300, #cbd5e1);
+  border-radius: 3px;
+}
+
+[data-theme='dark'] .container::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.svg {
+  width: 100%;
+  max-width: 850px;
+  min-width: 600px;
+  height: auto;
+  display: block;
+}
+
+.line {
+  stroke: #000000;
+}
+
+[data-theme='dark'] .line {
+  stroke: #a3e635; /* Kuning kehijauan */
+}
+
+.text {
+  fill: #000000;
+  font-family: var(--ifm-font-family-monospace, monospace);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .text {
+  fill: #a3e635; /* Kuning kehijauan */
+}
+
+.dots {
+  fill: #000000;
+  font-family: var(--ifm-font-family-monospace, monospace);
+  font-size: 18px;
+  letter-spacing: 4px;
+}
+
+[data-theme='dark'] .dots {
+  fill: #a3e635; /* Kuning kehijauan */
+}

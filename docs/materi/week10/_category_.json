@@ -1,9 +1,9 @@
 {
-    "label": "Week 10 - Single Linked List",
-    "position": 11,
+    "label": "Week 9 - Struct",
+    "position": 10,
     "link": {
         "type": "generated-index",
-        "slug": "/materi/week10",
-        "description": "Materi Single Linked List"
+        "slug": "/materi/week9",
+        "description": "Materi Struct"
     }
 }

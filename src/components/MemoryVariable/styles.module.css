@@ -23,6 +23,34 @@
   font-weight: 600;
 }
 
+.address {
+  fill: #000000;
+  font-family: var(--ifm-font-family-base, system-ui), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.compactAddress {
+  fill: #000000;
+  font-family: var(--ifm-font-family-base, system-ui), sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.compactValue {
+  fill: #000000;
+  font-family: var(--ifm-font-family-base, system-ui), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.compactLabel {
+  fill: #000000;
+  font-family: var(--ifm-font-family-base, system-ui), sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+}
+
 .label {
   fill: #000000;
   font-family: var(--ifm-font-family-base, system-ui), sans-serif;
@@ -35,6 +63,10 @@
 }
 
 [data-theme='dark'] .value,
-[data-theme='dark'] .label {
+[data-theme='dark'] .label,
+[data-theme='dark'] .address,
+[data-theme='dark'] .compactAddress,
+[data-theme='dark'] .compactValue,
+[data-theme='dark'] .compactLabel {
   fill: #a3e635;
 }

@@ -1,0 +1,755 @@
+import CodeEditorDemo from '@site/src/components/CodeEditorDemo';
+import boxImage from './img/1.png';
+import space from './img/2.png';
+import address from './img/3.png';
+import memoryLayout from './img/4.png';
+import MemoryGrid, {
+  LinearMemory,
+  MemoryVariable,
+  PointerMemory,
+  ArrayMemory,
+  ArrayInMemory,
+  PointerToArray
+} from '@site/src/components/MemoryGrid';
+
+
+# Pointers and Dynamic Memory Allocation
+# Pointer
+Mengulang kembali terkait Pointer, sebelumnya kita pernah menyinggung pointer pada materi Array, dan mengatakan bahwa pointer itu mempunyai hubungan erat dengan Array. Namun pada materi kali ini kita akan membahas lebih dalam terkait pointer dan mengapa kita perlu menggunakannya.
+
+Seperti yang pernah dibahas sebelumnya **pointer adalah sebuah variabel yang menyimpan alamat dari variabel lain** 
+
+## Analogi
+
+Untuk memperkuat pemahaman kalian terhadap bagaimana memori bekerja pada komputer, kita akan menggunakan analogi sebagai berikut
+
+Ketika kalian membuat dan menginisialisasi sebuah variabel baru ibaratnya kalian seperti membuat sebuah kotak untuk menyimpan sebuah nilai.
+
+```c
+int a = 10;
+```
+
+Misalnya pada contoh ini, kita mendeklarasikan variabel ``a`` dan menginisialisasikan nilai ``10``.
+Dapat diilustrasikan sebagai kita membuat kotak baru kemudian kita beri label ``a`` dan kita masukkan nilai 10 ke dalamnya. 
+
+<img
+	src={boxImage}
+	alt="Ilustrasi variabel a menyimpan nilai 10"
+	width="180"
+/>
+
+Sekarang bagaimana caranya komputer bisa mengakses variabel ``  a`` ?
+
+Komputer memiliki gudang raksasa untuk menyimpan kotak-kotak tersebut yang bernama **memori**, di memori terdapat rak-rak untuk menyimpan masing-masing kotak tersebut.
+
+<img
+	src={space}
+	alt="Ilustrasi variabel a menyimpan nilai 10"
+	width="300"
+/>
+
+Untuk mempermudah komputer dalam menelusuri rak-rak tersebut, setiap rak memiliki label **alamat**
+
+<img
+	src={address}
+	alt="Ilustrasi variabel a menyimpan nilai 10"
+	width="400"
+/>
+
+Jadi sekarang ketika komputer ingin mengakses `a`, maka komputer akan menuju ke alamat tempat dimana `a` disimpan.
+
+Misalkan sekarang kita membuat sebuah pointer `p` yang menyimpan alamat dari `a`
+
+```c
+int *p = &a;
+```
+kita analogikan pointer sebagai kertas yang mencatat alamat rak dari kotak yang disimpan. (Jangan telan ini mentah-mentah, ini cuma analogi dasar)
+
+## What actually happend on computer?
+Pernah dijelaskan di: [Materi Week 6](../week6)
+
+Sama seperti analogi yang diejelaskan sebelumnya memori itu hanyalah kumpulan rak tempat untuk menyimpan data semntara, yang dapat direpresentasikan dalam bentuk sel-sel seperti berikut:
+
+<MemoryGrid />
+
+Setiap selnya mewakilkan **1 byte di dalam memory**
+
+Sama hal nya dengan konsep rak, setiap sel tersebut memiliki alamat untuk memenentukan lokasi dari memori tersebut, yang lokasi tersebut ditulis dengan notasi **hexadesimal**
+
+<LinearMemory />
+
+Ketika kita menginisialisasi sebuah variabel misalnya
+```c
+int N = 26;
+```
+
+<MemoryVariable />
+
+variable tersebut akan disimpan di dalam memori, di lokasi **random**.
+
+Mengapa variabel tersebut mengambil 4 sel ? Karena ukuran dari tipe data `int` adalah **4 byte**
+
+sekarang kita coba buat pointer `b` yang menyimpan alamat dari `N`
+
+```c
+int *b = &N;
+```
+
+<MemoryVariable pointer />
+
+Sekarang kita mempunyai pointer `b` yang menyimpan alamat variabel `N`. Sadar bahwa `b` mengambil 8 sel di dalam Memory? Itu karena ukuran dari pointer adalah:
+- **Sistem 32-bit** : Ukuran pointer adalah 4 byte (32 bit).
+- **Sistem 64-bit**	: Ukuran pointer adalah 8 byte (64 bit).
+- **Sistem 16-bit** (arsitektur lama): Ukuran pointer adalah 2 byte (16 bit).
+
+Sekarang kita mengerti konsep Pointer, **Jika variabel biasa menyimpan nilai secara langsung, pointer menyimpan lokasi dari nilai tersebut di memori. Ia bekerja seperti "penunjuk" yang menunjukkan di mana sebuah data berada.**
+
+
+## Declaration and Referencing
+Untuk mendeklarasikan sebuah pointer kita dapat menggunakan bentuk umum berikut:
+
+```
+dataType *pointerName;
+```
+Keterangan:
+- `dataType` adalah tipe data dari variabel yang akan ditunjuk oleh pointer.
+- `*` (simbol asterisk) pada operasi ini disebut sebagai, **inderection operator**. Untuk menunjukkan bahwa kita ingin mendeklarasikan sebuah pointer.
+- `pointerName` nama dari pointer yang ingin dideklarasikan.
+
+Contoh:
+```C
+int *ptr;
+char *ptrChar;
+float *ptrFloat;
+double *ptrDouble;
+```
+
+**Referencing adalah proses mengambil alamat memori dari suatu variabel.**
+
+Di C kita mengguna simbol `&` (Ampersand) sebagai **the-address-of operator**. Yang dimana jika kita menggunakan operator ini di depan nama sebuah variabel, dia akan mengembalikan alamat dari variabel tersebut.
+
+Untuk melakukan Referencing, kita tinggal melakukan assign alamat dari variabel yang ingin kita simpan ke dalam pointer tersebut.
+
+Contoh:
+```c
+#include <stdio.h>
+int main() {
+	int n = 19;
+	int *ptr =  &n;  <-------- Referencing
+}
+
+```
+
+## Dereferencing
+**Dereferencing adalah proses mengakses atau mengubah nilai yang disimpan di dalam alamat memori yang ditunjuk oleh sebuah pointer**
+
+Untuk melakukan Dereferencing kita menggunakan simbol `*` sebagai **dereferencing operator**. Ketika operator ini diaplikasikan ke sebuah pointer, dia akan mengakses objek yang ditunjuk oleh pointer tersebut.
+
+
+Contoh: 
+```c
+#include <stdio.h>
+int main() {
+	int n = 19;
+	int *ptr =  &n;
+
+	*ptr = 67  //<-------- Dereferencing (Mengubah nilai n dengan dereference ptr)
+
+	printf("%d", *ptr); //<-------- Dereferencing (Mencetak nilai n dengan dereference ptr)
+}
+```
+Output:
+```
+67
+```
+
+:::note
+Perhatikan bahwa `*` memiliki tiga makna berbeda tergantung konteks:
+- Sebagai operator perkalian jika pada operasi aritmatika
+- Sebagai inderection Operator jika pada deklarasi pointer `int *p;`
+- Sebagai operator dereferencing jika pada expression dereference pointer `*p` 
+:::
+
+
+## Null Pointer
+*	*Null Pointer adalah pointer yang referensinya tidak menunjuk ke objek manapun di memory.**
+Pointer tersebut berisi NULL
+Contoh:
+```c
+int *ptr = NULL;
+```
+
+#### Mengapa Menggunakan NULL?
+Ketika sebuah pointer belum memiliki alamat tujuan, menginisialisasinya dengan NULL dapat membantu menghindari perilaku yang tidak terduga akibat pointer yang belum diinisialisasi.
+
+Kita juga dapat memeriksa apakah pointer bernilai NULL sebelum menggunakannya.
+
+Contoh:
+```C
+#include <stdio.h>
+
+int main() {
+    int *ptr = NULL;
+
+    if (ptr == NULL) {
+        printf("Pointer belum menunjuk ke objek.\n");
+    }
+
+    return 0;
+}
+```
+
+:::warning
+Ketika kita mencoba melakukan dereference terhadap pointer yang belum di inisialisasi Reference nya atau bernilai null akan menyebabkan kondisi undefined behavior.
+
+Contoh:
+
+```c
+int *ptr;
+
+printf("%d\n", *ptr);
+```
+
+```c
+int *ptr = NULL;
+
+printf("%d\n", *ptr);
+```
+:::
+
+## Pointer Arithmetic
+
+Pointer arithmetic adalah operasi aritmatika yang dilakukan terhadap sebuah pointer.
+Namun operasi ini sedikit berbeda dengan operasi aritmatika pada integer biasa. Ketika kita menambahkan angka `1` ke sebuah pointer, pointer tersebut tidak berpindah **1 byte**, tetapi berpindah sejauh ukuran dari tipe data yang ditunjuknya.
+
+Misalnya kita memiliki pointer ke `int`:
+
+```c
+int n = 10;
+int *ptr = &n;
+```
+
+Karena ukuran `int` pada contoh ini adalah 4 byte, maka:
+
+```c
+ptr + 1
+```
+
+artinya pointer akan berpindah sejauh `4 byte`, bukan `1 byte`.
+Secara umum, alamat baru yang dihasilkan dapat dibayangkan seperti berikut:
+
+```text
+alamat baru = alamat awal + (jumlah langkah * sizeof(tipe data))
+```
+
+Jadi jika `ptr` menunjuk ke alamat `1000`, maka `ptr + 1` kira-kira menunjuk ke alamat `1004` ketika `sizeof(int) == 4`.
+Alamat pastinya dapat berbeda-beda karena setiap program bisa mendapatkan lokasi memori yang berbeda.
+
+## Pass by Reference
+
+**Pass by Reference adalah metode mengirimkan  alamat memori suatu variabel ke dalam parameter fungsi, sehingga fungsi tersebut dapat mengakses dan memodifikasi nilai variabel aslinya secara langsung.**
+
+Sebelumnya di [Materi Week 6](../week6), kita telah mempelajari bahwa bahasa C secara default menggunakan **Pass by Value**, di mana fungsi hanya menerima salinan (*copy*) dari nilai variabel. Akibatnya, perubahan yang dilakukan di dalam fungsi tidak akan mempengaruhi variabel aslinya.
+
+Dengan menggunakan pointer, kita dapat menerapkan **Pass by Reference**. Caranya adalah dengan mengirimkan alamat memori variabel menggunakan operator `&`, kemudian fungsi menerima alamat tersebut sebagai pointer dan memanipulasi nilainya menggunakan operator dereference `*`.
+
+Contoh:
+
+Kasus paling umum untuk melihat perbedaan ini adalah fungsi untuk menukar nilai dua variabel:
+
+```c
+#include <stdio.h>
+
+// ❌ Pass by Value: Hanya menukar salinan lokal
+void swapSalah(int a, int b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+// ✅ Pass by Reference: Menukar nilai pada alamat aslinya
+void swapBenar(int *a, int *b) {
+    int temp = *a;  // Ambil nilai pada alamat yang ditunjuk a
+    *a = *b;        // Salin nilai pada alamat b ke alamat a
+    *b = temp;      // Masukkan temp ke alamat b
+}
+
+int main() {
+    int x = 10, y = 20;
+
+    // Uji coba Pass by Value
+    swapSalah(x, y);
+    printf("Setelah swapSalah : x = %d, y = %d\n", x, y);
+
+    // Uji coba Pass by Reference (Kirim alamat dengan &)
+    swapBenar(&x, &y);
+    printf("Setelah swapBenar : x = %d, y = %d\n", x, y);
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+Setelah swapSalah : x = 10, y = 20
+Setelah swapBenar : x = 20, y = 10
+```
+
+#### Mengapa Bisa Berbeda?
+
+1. Pada `swapSalah(x, y)`:
+   Komputer membuat variabel lokal baru `a` dan `b` di memori, lalu menyalin angka `10` dan `20`. Yang tertukar hanyalah variabel lokal tersebut. Ketika fungsi selesai, variabel lokal itu dibuang dan `x` serta `y` di `main()` tetap tidak berubah.
+
+2. Pada `swapBenar(&x, &y)`:
+   Kita mengirimkan **alamat memori** dari `x` dan `y`. Parameter `a` dan `b` menyimpan alamat tersebut. Melalui operator `*`, fungsi langsung mendatangi alamat memori asli `x` dan `y` lalu menukar isinya. Perubahan ini permanen karena langsung terjadi di lokasi fisik memori variabel aslinya.
+
+```text
+main()                              swapBenar(int *a, int *b)
+┌────────┬───────────┬────────┐     ┌──────────┬───────────┐
+│ Alamat │ Variabel  │ Nilai  │     │ Parameter│   Nilai   │
+├────────┼───────────┼────────┤     ├──────────┼───────────┤
+│ 0x1000 │     x     │   10   │ <────── a      │  0x1000   │
+│ 0x1004 │     y     │   20   │ <────── b      │  0x1004   │
+└────────┴───────────┴────────┘     └──────────┴───────────┘
+```
+
+#### Kapan Menggunakan Pass by Reference?
+
+1. **Ketika fungsi perlu memodifikasi variabel asli pemanggilnya** (contoh: `swap`, fungsi update status).
+2. **Ketika fungsi perlu menghasilkan lebih dari satu nilai luaran** (karena `return` hanya dapat mengembalikan satu nilai).
+   
+   Contoh:
+   ```c
+   void hitung(int a, int b, int *tambah, int *kali) {
+       *tambah = a + b;
+       *kali = a * b;
+   }
+   ```
+3. **Efisiensi memori**: Melewatkan pointer (4 atau 8 byte) jauh lebih cepat dan hemat memori dibanding menyalin struktur data yang berukuran besar.
+
+:::note
+Secara teknis, bahasa C sebenarnya selalu bekerja secara *Pass by Value* (yang disalin adalah nilai dari alamat memorinya). Namun karena nilai yang disalin tersebut merujuk langsung ke alamat fisik variabel asli, efek yang dihasilkan sama dengan **Pass by Reference**.
+:::
+
+## Double Pointer (Pointer to Pointer)
+
+Kita dapat membuat sebuah pointer yang juga menyimpan alamat dari pointer lain. Konsep ini disebut sebagai **Double Pointer** atau *Pointer to Pointer*.
+
+Jika variabel pointer biasa menyimpan alamat dari variabel data (seperti `int` atau `char`), maka **double pointer adalah variabel yang menyimpan alamat memori dari variabel pointer lainnya**.
+
+#### Deklarasi dan Penggunaan
+
+Untuk mendeklarasikan double pointer, kita menggunakan dua simbol asterisk (`**`):
+
+```c
+dataType **pointerName;
+```
+
+Perhatikan contoh berikut:
+
+```c
+int a = 10;
+int *p = &a;     // p menyimpan alamat dari variabel a
+int **pp = &p;   // pp menyimpan alamat dari pointer p
+```
+
+Jika digambarkan di dalam memori:
+
+```text
+  Double Pointer (pp)             Pointer (p)                Variabel (a)
+┌───────────────────────┐    ┌───────────────────────┐    ┌─────────────────┐
+│ Alamat : 0x3000       │    │ Alamat : 0x2000       │    │ Alamat : 0x1000 │
+│ Nilai  : 0x2000       │───>│ Nilai  : 0x1000       │───>│ Nilai  : 10     │
+└───────────────────────┘    └───────────────────────┘    └─────────────────┘
+     Menunjuk ke p                Menunjuk ke a
+```
+
+#### Cara Kerja Dereferencing pada Double Pointer
+
+Karena terdapat dua tingkatan pointer, proses dereferencing juga memiliki dua tingkatan:
+
+- `pp`  : Mengakses nilai `pp`, yaitu **alamat dari pointer `p`** (`0x2000`).
+- `*pp` : Melakukan dereference 1 kali, yaitu mengakses nilai yang disimpan di `p` (yaitu **alamat dari `a`**, `0x1000`).
+- `**pp`: Melakukan dereference 2 kali, yaitu mengakses nilai asli di dalam variabel `a` (`10`).
+
+Contoh:
+
+```c
+#include <stdio.h>
+
+int main() {
+    int a = 10;
+    int *p = &a;
+    int **pp = &p;
+
+    printf("Nilai a            : %d\n", a);
+    printf("Nilai melalui *p   : %d\n", *p);
+    printf("Nilai melalui **pp : %d\n", **pp);
+
+    // Mengubah nilai a melalui double pointer
+    **pp = 25;
+
+    printf("Nilai a setelah diubah: %d\n", a);
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+Nilai a            : 10
+Nilai melalui *p   : 10
+Nilai melalui **pp : 10
+Nilai a setelah diubah: 25
+```
+
+#### Kapan Menggunakan Double Pointer?
+
+Mungkin kalian bertanya: *"Mengapa kita butuh pointer yang menunjuk pointer lain?"*
+
+Berikut skenario penggunaannya yang paling sering ditemui:
+
+1. **Mengubah Alamat yang Ditunjuk oleh Pointer di Dalam Fungsi (Pass by Reference untuk Pointer)**  
+   Jika kalian butuh fungsi untuk mengubah nilai `int`, kalian mengirimkan `int *`. Maka jika kalian butuh fungsi untuk **mengubah alamat yang ditunjuk oleh sebuah pointer**, kalian harus mengirimkan alamat dari pointer tersebut, yaitu `int **`.
+
+   Contoh:
+   ```c
+   void gantiTujuan(int **ptr, int *tujuanBaru) {
+       *ptr = tujuanBaru; // Mengubah alamat yang disimpan pointer pemanggil
+   }
+   ```
+
+2. **Array 2 Dimensi Dinamis**  
+   Saat kalian membuat matriks atau tabel dengan alokasi memori dinamis di heap (`malloc`), double pointer (`int **matrix`) digunakan untuk mengelola array of pointers yang menunjuk ke setiap baris data.
+
+3. **Array of Strings**  
+   String di bahasa C adalah pointer ke karakter (`char *`). Jika kita memiliki kumpulan string (misalnya daftar nama atau argumen program `char **argv` pada fungsi `main`), kumpulan tersebut direpresentasikan sebagai double pointer.
+
+
+
+## Dynamic Memory Allocation with Pointers
+
+Selama ini, kita biasanya membuat variabel dengan menentukan tipe data dan ukuran penyimpanannya secara langsung (statis).
+
+Contoh:
+```c
+int angka = 10;
+int arr[5];
+```
+
+Namun, terkadang sebuah program membutuhkan ruang memori yang ukurannya baru diketahui ketika program sedang berjalan (*runtime*).
+
+Untuk kebutuhan tersebut, bahasa C menyediakan mekanisme **Dynamic Memory Allocation**.
+
+**Dynamic Memory Allocation adalah proses meminta ruang memori ketika program sedang berjalan.** Pointer digunakan untuk menyimpan alamat dari ruang memori yang berhasil dialokasikan tersebut di area **Heap**.
+
+Untuk menggunakan fungsi alokasi memori dinamis, kita perlu menyertakan header:
+```c
+#include <stdlib.h>
+```
+
+Bahasa C menyediakan 4 fungsi utama untuk alokasi memori dinamis:
+
+| Function | Kegunaan |
+| :--- | :--- |
+| `malloc()` | Mengalokasikan sejumlah memori tanpa menginisialisasi isinya |
+| `calloc()` | Mengalokasikan memori dan menginisialisasi seluruh byte-nya menjadi nol |
+| `realloc()` | Mengubah ukuran blok memori yang telah dialokasikan sebelumnya |
+| `free()` | Melepaskan memori yang sebelumnya dialokasikan secara dinamis |
+
+---
+
+### malloc()
+
+`malloc()` (*Memory Allocation*) digunakan untuk meminta sejumlah ruang memori sesuai ukuran yang dibutuhkan (dalam satuan byte).
+
+Bentuk umum:
+```c
+pointer = malloc(jumlah_byte);
+```
+
+Sebagai contoh, jika kita ingin menyediakan ruang untuk lima buah integer:
+```c
+int *arr = malloc(5 * sizeof(int));
+```
+
+Kode tersebut meminta memori yang cukup untuk menyimpan lima nilai bertipe `int` (biasanya $5 \times 4\text{ byte} = 20\text{ byte}$).
+
+Contoh program:
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int *arr = malloc(5 * sizeof(int));
+
+    // Periksa apakah alokasi berhasil
+    if (arr == NULL) {
+        printf("Alokasi memori gagal.\n");
+        return 1;
+    }
+
+    for (int i = 0; i < 5; i++) {
+        arr[i] = (i + 1) * 10;
+    }
+
+    for (int i = 0; i < 5; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    // Bebaskan memori setelah selesai
+    free(arr);
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+10 20 30 40 50
+```
+
+Sebelum menggunakan memori hasil alokasi, biasakan selalu melakukan pemeriksaan:
+```c
+if (arr == NULL)
+```
+Jika alokasi memori gagal (misalnya karena memori sistem penuh), `malloc()` akan mengembalikan pointer bernilai `NULL`.
+
+:::warning
+`malloc()` **tidak menginisialisasi** isi memori yang dialokasikan. Isinya berupa data acak/sampah (*garbage value*). Oleh karena itu, kita harus mengisi nilainya terlebih dahulu sebelum membaca elemen yang dialokasikan menggunakan `malloc()`.
+:::
+
+---
+
+### calloc()
+
+`calloc()` (*Contiguous Allocation*) juga digunakan untuk mengalokasikan memori secara dinamis.
+
+Perbedaannya dengan `malloc()` adalah `calloc()` otomatis menginisialisasi seluruh byte pada blok memori yang dialokasikan menjadi **nol**.
+
+Bentuk umum:
+```c
+pointer = calloc(jumlah_elemen, ukuran_elemen);
+```
+
+Contoh program:
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int *arr = calloc(5, sizeof(int));
+
+    if (arr == NULL) {
+        printf("Alokasi memori gagal.\n");
+        return 1;
+    }
+
+    for (int i = 0; i < 5; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+0 0 0 0 0
+```
+
+Karena menggunakan `calloc()`, seluruh elemen array langsung bernilai `0`.
+
+Perbedaan antara `malloc()` dan `calloc()`:
+
+| Pembeda | `malloc()` | `calloc()` |
+| :--- | :--- | :--- |
+| **Parameter** | Menerima ukuran total memori dalam byte | Menerima jumlah elemen dan ukuran tiap elemen |
+| **Inisialisasi** | Tidak menginisialisasi isi memori (berisi *garbage value*) | Menginisialisasi seluruh byte menjadi nol (`0`) |
+| **Bentuk Sintaks** | `malloc(5 * sizeof(int))` | `calloc(5, sizeof(int))` |
+
+---
+
+### realloc()
+
+`realloc()` (*Reallocation*) digunakan untuk **mengubah ukuran** blok memori yang sebelumnya sudah dialokasikan menggunakan `malloc()` atau `calloc()`.
+
+Misalnya, awalnya kita memesan ruang untuk 3 integer, lalu di tengah program kita ingin memperluas kapasitasnya menjadi 5 integer.
+
+Bentuk umum:
+```c
+pointer = realloc(pointer, ukuran_baru);
+```
+
+Contoh program:
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int *arr = malloc(3 * sizeof(int));
+
+    if (arr == NULL) {
+        printf("Alokasi memori gagal.\n");
+        return 1;
+    }
+
+    arr[0] = 10;
+    arr[1] = 20;
+    arr[2] = 30;
+
+    // Ubah ukuran menjadi 5 elemen menggunakan pointer sementara (temp)
+    int *temp = realloc(arr, 5 * sizeof(int));
+
+    if (temp == NULL) {
+        printf("Reallocation gagal.\n");
+        free(arr); // Bebaskan memori lama
+        return 1;
+    }
+
+    arr = temp;
+    arr[3] = 40;
+    arr[4] = 50;
+
+    for (int i = 0; i < 5; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+10 20 30 40 50
+```
+
+#### Mengapa Perlu Pointer Sementara (`temp`)?
+Jika `realloc()` gagal, fungsi tersebut akan mengembalikan `NULL`, sedangkan blok memori lama **masih tetap aman di memori**.
+
+Jika kita langsung menulis:
+```c
+arr = realloc(arr, 5 * sizeof(int)); // Berisiko!
+```
+Ketika alokasi gagal, `arr` akan bernilai `NULL`, dan kita akan kehilangan alamat memori lama tanpa sempat membebaskannya (*memory leak*). Dengan menyimpannya ke `temp`, kita bisa menangani kegagalan dengan aman.
+
+:::warning
+`realloc()` tidak menjamin alamat memori tetap sama. Blok memori dapat dipindahkan ke lokasi lain jika ruang di lokasi lama tidak cukup. Karena itu, selalu gunakan pointer hasil `realloc()` yang baru. Selain itu, memori tambahan yang baru diperoleh juga tidak otomatis diinisialisasi ke nol.
+:::
+
+---
+
+### free()
+
+Setiap memori yang dialokasikan secara dinamis harus dilepaskan ketika sudah selesai digunakan agar memori tersebut dapat digunakan kembali oleh sistem.
+
+Bentuk umum:
+```c
+free(pointer);
+```
+
+Contoh penggunaan:
+```c
+int *arr = malloc(5 * sizeof(int));
+
+if (arr != NULL) {
+    // Gunakan memori arr
+    ...
+
+    // Lepaskan memori
+    free(arr);
+
+    // Hindari dangling pointer
+    arr = NULL;
+}
+```
+
+Setelah `free(arr)` dipanggil, pointer `arr` tidak boleh lagi digunakan untuk mengakses data karena alamat tersebut sudah dikembalikan ke sistem. Mengatur pointer menjadi `NULL` setelah `free()` adalah kebiasaan baik (*best practice*) untuk mencegah **dangling pointer**.
+
+:::info
+Ringkasan Fungsi Alokasi Memori
+```text
+malloc()   ──> Alokasikan sejumlah byte (isi acak / garbage)
+calloc()   ──> Alokasikan elemen & inisialisasi nilai nol
+realloc()  ──> Ubah ukuran blok memori yang sudah ada
+free()     ──> Lepaskan blok memori kembali ke sistem
+```
+Selalu ingat untuk membebaskan memori dinamis menggunakan `free()` agar tidak menimbulkan **memory leak**.
+:::
+
+
+
+
+## Memory Layout
+
+**Memory Layout adalah struktur pembagian wilayah memori virtual yang dialokasikan oleh sistem operasi untuk sebuah program saat program tersebut dieksekusi.**
+
+Ketika program C kalian dijalankan, sistem operasi tidak menaruh seluruh data dan instruksi secara sembarangan di satu tempat. Memori dibagi menjadi beberapa segmen khusus dari alamat terendah (**Low address**) hingga alamat tertinggi (**High address**).
+
+<img
+	src={memoryLayout}
+	alt="Memory Layout pada bahasa C"
+	width="320"
+/>
+
+Berdasarkan ilustrasi di atas, struktur pembagian memori program terdiri dari segmen-segmen berikut:
+
+### 1. Text Segment (Code)
+Terletak pada alamat memori paling rendah (**Low address**). Bagian ini menyimpan instruksi biner (kode mesin) dari program kalian yang akan dieksekusi oleh CPU.
+- Bersifat **Read-Only** untuk mencegah program mengubah instruksinya sendiri secara tidak sengaja.
+- Contoh: const dan konstanta literal.
+
+### 2. Initialized Data Segment
+Menyimpan variabel global dan variabel `static` yang **sudah diinisialisasi nilai awalnya** oleh programmer sebelum program berjalan.
+```c
+int totalUser = 100;       // Global variable (Initialized)
+static int status = 1;     // Static variable (Initialized)
+```
+
+### 3. Uninitialized Data Segment (BSS)
+Singkatan dari *Block Started by Symbol*. Bagian ini menyimpan variabel global dan variabel `static` yang **belum diinisialisasi nilainya** secara eksplisit di dalam kode.
+```c
+int nilaiAkhir;            // Global variable (Uninitialized)
+static int counter;        // Static variable (Uninitialized)
+```
+Variabel di segmen ini akan otomatis diinisialisasi dengan nilai `0` (atau `NULL`) oleh sistem saat program mulai berjalan.
+
+### 4. Heap
+Area memori yang digunakan untuk **alokasi memori dinamis** (*dynamic memory allocation*) saat program sedang berjalan (*runtime*), seperti saat kita menggunakan fungsi `malloc()`, `calloc()`, atau `realloc()`.
+- **Arah Pertumbuhan:** Tumbuh ke atas (**panah ke atas $\uparrow$**), dari alamat rendah ke alamat yang lebih tinggi.
+- Alokasi dan pembebasan memori di Heap dikendalikan secara manual oleh programmer. Jika kalian mengalokasikan memori di Heap, kalian wajib membebaskannya menggunakan fungsi `free()`, jika tidak maka akan terjadi *memory leak*.
+
+### 5. Stack
+Area memori yang digunakan untuk menyimpan **variabel lokal**, parameter fungsi, dan alamat kembali (*return address*) setiap kali sebuah fungsi dipanggil.
+- **Arah Pertumbuhan:** Tumbuh ke bawah (**panah ke bawah $\downarrow$**), dari alamat tinggi ke alamat yang lebih rendah.
+- Bekerja secara otomatis menggunakan prinsip **LIFO (Last In, First Out)**. Begitu suatu fungsi selesai dieksekusi, seluruh variabel lokal di dalam fungsi tersebut akan langsung dihapus (*deallocated*) dari Stack.
+
+---
+
+### Perbedaan Stack dan Heap
+
+| Stack | Heap |
+| :--- | :--- |
+| Umumnya digunakan untuk data lokal dan informasi pemanggilan function | Digunakan untuk alokasi memori dinamis |
+| Pengelolaannya mengikuti alur pemanggilan dan pengembalian function | Dialokasikan dan dilepaskan melalui fungsi pengelolaan memori |
+| Masa hidup data lokal berkaitan dengan block atau function | Memori tetap dialokasikan sampai dilepaskan atau program berakhir |
+
+Untuk gambaran lebih ringkas dan lengkap:
+
+| Parameter | Stack | Heap |
+| :--- | :--- | :--- |
+| **Pengelolaan** | Otomatis oleh CPU/sistem | Manual oleh programmer (`malloc`, `free`) |
+| **Kecepatan Akses** | Sangat cepat | Relatif lebih lambat |
+| **Ukuran Memori** | Terbatas (ditentukan oleh OS) | Fleksibel dan besar (tergantung RAM) |
+| **Arah Pertumbuhan** | Ke bawah (menuju *low address*) | Ke atas (menuju *high address*) |
+| **Potensi Masalah** | *Stack Overflow* | *Memory Leak*, *Dangling Pointer* |
+
+
+

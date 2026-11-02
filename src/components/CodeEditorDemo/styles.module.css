@@ -1,0 +1,108 @@
+.container {
+  margin: 1.5rem 0;
+}
+
+.code {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #1f2328;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+[data-theme='dark'] .code {
+  background: #161b22;
+  color: #c9d1d9;
+}
+
+.code > div {
+  min-height: 1.6em;
+}
+
+.code span {
+  color: #1f2328 !important;
+}
+
+.code .comment {
+  color: #57606a !important;
+}
+
+.code .keyword,
+.code .operator {
+  color: #a40e26 !important;
+}
+
+.code .function {
+  color: #6639b8 !important;
+}
+
+.code .string,
+.code .char {
+  color: #7a2e00 !important;
+}
+
+.code .number,
+.code .boolean {
+  color: #005a9c !important;
+}
+
+.code .variable,
+.code .parameter,
+.code .property,
+.code .constant {
+  color: #0b4f6c !important;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .code span {
+  color: #c9d1d9 !important;
+}
+
+[data-theme='dark'] .code .comment {
+  color: #a8b3c0 !important;
+}
+
+[data-theme='dark'] .code .keyword,
+[data-theme='dark'] .code .operator {
+  color: #ff8f87 !important;
+}
+
+[data-theme='dark'] .code .function {
+  color: #d8b4fe !important;
+}
+
+[data-theme='dark'] .code .string,
+[data-theme='dark'] .code .char {
+  color: #9fdbff !important;
+}
+
+[data-theme='dark'] .code .number,
+[data-theme='dark'] .code .boolean {
+  color: #8ac7ff !important;
+}
+
+[data-theme='dark'] .code .variable,
+[data-theme='dark'] .code .parameter,
+[data-theme='dark'] .code .property,
+[data-theme='dark'] .code .constant {
+  color: #7dd3fc !important;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55rem;
+  height: 1em;
+  margin-left: 0.15rem;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}

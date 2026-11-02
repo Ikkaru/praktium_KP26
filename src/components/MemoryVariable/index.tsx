@@ -18,12 +18,27 @@ export interface MemoryVariableProps {
   rows?: number;
   cols?: number;
   cells?: MemoryVariableCell[];
+  /** Tampilkan alamat region pertama dan variabel pointer yang menyimpannya */
+  pointer?: boolean;
+  /** Alamat yang ditampilkan pada baris alamat dan nilai pointer */
+  address?: string;
+  /** Nama variabel pointer */
+  pointerLabel?: string;
+  /** Posisi kolom pointer (0 = kolom paling kiri) */
+  pointerCol?: number;
+  /** Berapa banyak sel yang digunakan pointer */
+  pointerSpan?: number;
 }
 
 export default function MemoryVariable({
   rows = 8,
   cols = 12,
   cells = [{ value: '26', label: 'N', row: 4, col: 2, span: 4 }],
+  pointer = false,
+  address = '0x00000123',
+  pointerLabel = 'b',
+  pointerCol = 2,
+  pointerSpan = 8,
 }: MemoryVariableProps): React.JSX.Element {
   const cellSize = 60;
   const width = cols * cellSize;
@@ -40,6 +55,20 @@ export default function MemoryVariable({
       w: span * cellSize,
     };
   });
+  const target = regions[0];
+  const pointerRegion = pointer
+    ? {
+        x: pointerCol * cellSize,
+        y: Math.max(0, (target?.y ?? 0) - cellSize * 2),
+        w: pointerSpan * cellSize,
+      }
+    : null;
+  const occupiedRegions = [
+    ...regions,
+    ...(pointerRegion
+      ? [{ x: pointerRegion.x, y: pointerRegion.y, w: pointerRegion.w }]
+      : []),
+  ];
 
   return (
     <div className={styles.container}>
@@ -52,7 +81,7 @@ export default function MemoryVariable({
         {/* Garis-garis vertikal, dipotong pada baris yang memuat nilai variabel */}
         {Array.from({ length: cols + 1 }).map((_, i) => {
           const x = i * cellSize;
-          const blockers = regions.filter((r) => x > r.x && x < r.x + r.w);
+          const blockers = occupiedRegions.filter((r) => x > r.x && x < r.x + r.w);
 
           if (blockers.length === 0) {
             return (
@@ -113,24 +142,55 @@ export default function MemoryVariable({
         {/* Nilai dan nama variabel di dalam sel yang dipilih */}
         {regions.map((r) => (
           <g key={r.key}>
+            {pointer && r.key === target?.key && (
+              <text
+                x={r.x + r.w / 2}
+                y={r.y + cellSize * 0.22}
+                textAnchor="middle"
+                className={styles.compactAddress}
+              >
+                {address}
+              </text>
+            )}
             <text
               x={r.x + r.w / 2}
-              y={r.y + cellSize * 0.56}
+              y={r.y + cellSize * 0.55}
               textAnchor="middle"
-              className={styles.value}
+              className={pointer && r.key === target?.key ? styles.compactValue : styles.value}
             >
               {r.value}
             </text>
             <text
               x={r.x + r.w / 2}
-              y={r.y + cellSize * 0.85}
+              y={r.y + cellSize * 0.86}
               textAnchor="middle"
-              className={styles.label}
+              className={pointer && r.key === target?.key ? styles.compactLabel : styles.label}
             >
               {r.label}
             </text>
           </g>
         ))}
+
+        {pointerRegion && (
+          <g>
+            <text
+              x={pointerRegion.x + pointerRegion.w / 2}
+              y={pointerRegion.y + cellSize * 0.56}
+              textAnchor="middle"
+              className={styles.address}
+            >
+              {address}
+            </text>
+            <text
+              x={pointerRegion.x + pointerRegion.w / 2}
+              y={pointerRegion.y + cellSize * 0.85}
+              textAnchor="middle"
+              className={styles.label}
+            >
+              {pointerLabel}
+            </text>
+          </g>
+        )}
       </svg>
     </div>
   );

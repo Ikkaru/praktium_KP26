@@ -1,0 +1,65 @@
+---
+sidebar_position: 2
+description: "Materi tambahan naming convention"
+title: "Additional: Naming Convention"
+---
+# Identifier
+Identifier adalah nama unik atau pengenal yang diberikan kepada elemen program.
+
+Kita sudah sangat sering menggunakan identifier.
+
+Misalnya ketika kita mendeklarasikan sebuah variabel. kita akan menulis
+```
+dataType variableName;
+```
+
+`variableName` itu adalah identifier karena itulah identitas atau pengenal dari variabel yang kita buat
+
+```C
+int umur = 17;
+```
+
+Jadi pada variabel tersebut, `umur` itu adalah identifier.
+
+Contoh dari identifier adalah:
+- Variable name
+- Function name
+- Pointer name
+- Struct name
+- File name
+- Class name (tidak ada di C, hanya ada di bahasa yang support pemrograman berbasis objek)
+
+# Naming Convention
+Naming Convention adalah best practice dalam dunia pemrograman yang mengatur bagaimana cara pemberian nama pada identifier
+
+## Casing Styles
+- `camelCase` : setiap kata digabung tanpa pemisah dan setiap kata setelah kata pertama dimulai dengan huruf kapital.
+- `PascalCase`: setiap kata digabung tanpa pemisah dan setiap kata dimulai dengan huruf kapital.
+- `snake_case`: setiap kata dipisah oleh underscore (`_`) dan setiap katanya menggunakan huruf kecil
+- `kebab-case` : setiap kata dipisah oleh dash/strip (`-`) dan setiap katanya menggunakan huruf kecil
+- `SCREAMING_SNAKE_CASE : tiap kata dipisah oleh underscore(`_`) dan setiap katanya menggunakan huruf besar.
+
+Casing Styles memudahkan kita sebagai programmer untuk membbaca source code dan mempermudah untuk mengidentifikasi suatu entitas agar dapat dibedakan dari entitas lainnya.
+
+Naming Convention yang paling umum digunakan untuk Casing Styles adalah
+- variabel: `camelCase`, `snake_case`, `kebab-case`
+- function: `camelCase`, `snake_case`, `kebab-case`
+- file: `camelCase`, `snake_case`, `kebab-case`
+- Struct: `PascalCase`
+- Class: `PascalCase`
+- Constant: `SCREAMING_SNAKE_CASE`
+
+misalkan terdapat syntax
+```C
+printf("%d", UMUR_MINIMAL);
+```
+kita mengetahui bahwa `UMUR_MINIMAL` adalah konstanta tanpa harus melihat deklarasi nya.
+
+tidak ada convention yang pasti untuk tiap bahasa pemrograman. tapi yang terpenting adalah **KONSISTENSI**. Contoh, jika sedari awal menggunakan camelCase untuk variabel gunakan itu terus untuk penamaan variabel di seluruh code base.
+
+
+
+
+
+
+

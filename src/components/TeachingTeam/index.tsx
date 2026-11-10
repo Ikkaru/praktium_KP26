@@ -29,41 +29,33 @@ export const DEFAULT_TEACHING_TEAM: TeamMember[] = [
   {
     name: 'Ikhsan Raditya',
     role: 'Asisten A',
-    bio: 'Dosen pengampu mata kuliah Konsep Pemrograman Semester Ganjil 2026/2027.',
+    bio: 'Tim Asisten Praktikum Kelas A, Wibu.',
     socials: {
       github: 'https://github.com/Ikkaru',
-      email: 'ikhsanradityan@student.uns.ac.id',
-      linkedin: 'https://linkedin.com',
     },
   },
   {
     name: 'Ahmad Fahmi Haykal',
     role: 'Asistent A',
-    bio: 'Koordinator praktikum, penyusun silabus, serta penanggung jawab materi dan penugasan.',
+    bio: 'Tim Asisten Praktikum Kelas A ',
     socials: {
       github: 'https://github.com/Hay121',
-      linkedin: 'https://linkedin.com',
-      email: 'mailto:koordinator@universitas.ac.id',
     },
   },
   {
     name: 'Okto Ramadhan',
     role: 'Asisten B',
-    bio: 'Pendamping sesi praktikum lab dan evaluasi penugasan mahasiswa.',
+    bio: 'Tim Asisten Praktikum Kelas B',
     socials: {
       github: 'https://github.com/oktoramadhan',
-      instagram: 'https://instagram.com',
-      email: 'mailto:asisten1@universitas.ac.id',
     },
   },
   {
     name: 'Imam Alfandiyansa',
     role: 'Asisten B ',
-    bio: 'Pendamping sesi praktikum lab dan diskusi teknis pemrograman bahasa C.',
+    bio: 'Tim Asisten Praktikum Kelas B',
     socials: {
       github: 'https://github.com/imamalfandiyansa',
-      linkedin: 'https://linkedin.com',
-      email: 'mailto:asisten2@universitas.ac.id',
     },
   },
 ];

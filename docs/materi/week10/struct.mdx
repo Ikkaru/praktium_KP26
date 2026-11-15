@@ -1,0 +1,1862 @@
+---
+title: Structures in C
+description: Pengenalan struct dalam bahasa C
+sidebar_position: 1
+---
+
+Pada materi-materi sebelumnya, kita telah mempelajari variabel, array, function,
+pointer, dan string.
+
+Sejauh ini, setiap variabel atau array yang kita buat hanya dapat menyimpan data
+dengan **satu tipe data** saja. Array `int nilai[5]` hanya berisi `int`, sedangkan
+string `char nama[50]` hanya berisi karakter.
+
+Namun, data di dunia nyata sering kali terdiri dari beberapa informasi dengan
+tipe data yang **berbeda-beda**. Misalnya, data seorang mahasiswa terdiri dari:
+
+- Nama → berupa teks (`char[]`)
+- NIM → berupa teks (`char[]`)
+- IPK → berupa bilangan desimal (`float`)
+
+Untuk mengelompokkan data-data yang saling berkaitan tersebut menjadi satu
+kesatuan, bahasa C menyediakan **struct** (*structure*).
+
+---
+
+## Tujuan Praktikum
+
+Setelah menyelesaikan praktikum ini, kalian diharapkan mampu:
+
+- Memahami pengertian dan manfaat struct.
+- Mendefinisikan struct dan membuat variabel bertipe struct.
+- Mengakses dan mengubah member struct menggunakan dot operator (`.`).
+- Melakukan inisialisasi dan input data ke dalam struct.
+- Menggunakan `typedef` untuk menyederhanakan penulisan struct.
+- Menggunakan array of struct untuk menyimpan banyak data.
+- Membuat nested struct (struct di dalam struct).
+- Menggunakan pointer to struct dan arrow operator (`->`).
+- Mengirim struct ke function, baik *by value* maupun melalui pointer.
+- Menggunakan struct untuk menyelesaikan permasalahan sederhana.
+
+---
+
+## Why Need Struct?
+
+Misalkan kita ingin menyimpan data dua orang mahasiswa. Dengan pengetahuan yang
+kita miliki sekarang, kita mungkin akan menulis seperti ini:
+
+```c
+char nama1[50] = "Budi Santoso";
+char nim1[15] = "2600001";
+float ipk1 = 3.75;
+
+char nama2[50] = "Siti Aminah";
+char nim2[15] = "2600002";
+float ipk2 = 3.90;
+```
+
+Cara tersebut masih bisa digunakan untuk 2 mahasiswa. Bagaimana jika datanya
+100 mahasiswa? Kita harus membuat 300 variabel!
+
+Kalian mungkin berpikir untuk menggunakan array seperti pada Week 5:
+
+```c
+char nama[100][50];
+char nim[100][15];
+float ipk[100];
+```
+
+Cara ini lebih baik, tetapi data seorang mahasiswa masih **tersebar** di tiga
+array yang berbeda. Kita harus selalu ingat bahwa `nama[5]`, `nim[5]`, dan
+`ipk[5]` adalah milik mahasiswa yang sama. Jika kita salah menukar urutan salah
+satu array, data mahasiswa akan tertukar.
+
+Dengan struct, seluruh informasi milik satu mahasiswa dapat dikumpulkan ke dalam
+**satu variabel**:
+
+```c
+struct Mahasiswa mhs1;   // mhs1 memiliki nama, nim, dan ipk sekaligus
+```
+
+---
+
+## Apa itu Struct?
+
+**Struct adalah tipe data buatan (*user-defined data type*) yang digunakan untuk
+mengelompokkan beberapa variabel, yang dapat memiliki tipe data berbeda, ke
+dalam satu nama.**
+
+Setiap variabel yang berada di dalam struct disebut **member** (atau *field*).
+
+Biar gampang, bayangkan struct seperti **Kartu Tanda Mahasiswa (KTM)**. Setiap
+KTM memiliki format yang sama: ada kolom nama, NIM, dan program studi. Format
+kartu tersebut adalah **struct**-nya, sedangkan kartu milik Budi atau kartu
+milik Siti adalah **variabel**-nya.
+
+```text
+Struct (format kartu)          Variabel (kartu yang sudah diisi)
+
+┌─────────────────────┐        ┌─────────────────────┐
+│ Nama : ____________ │        │ Nama : Budi Santoso │
+│ NIM  : ____________ │  ───►  │ NIM  : 2600001      │
+│ IPK  : ____________ │        │ IPK  : 3.75         │
+└─────────────────────┘        └─────────────────────┘
+```
+
+Jika pada Week 1 variabel diibaratkan sebagai sebuah kotak, maka struct adalah
+**kotak besar yang di dalamnya terdapat beberapa kotak kecil** dengan ukuran
+yang bisa berbeda-beda.
+
+---
+
+## Defining a Struct
+
+Untuk mendefinisikan struct, kita menggunakan keyword `struct` dengan sintaks
+dasar berikut:
+
+```c
+struct StructName {
+    dataType member1;
+    dataType member2;
+    // ...
+};
+```
+
+Perhatikan contoh berikut:
+
+```c
+struct Mahasiswa {
+    char nama[50];
+    char nim[15];
+    float ipk;
+};
+```
+
+### Bagian-Bagian Struct
+
+Mari kita uraikan contoh di atas:
+
+```text
+struct           → Keyword untuk mendefinisikan struct
+Mahasiswa        → Nama struct (tag), ditulis dengan PascalCase
+char nama[50];   → Member pertama, bertipe string
+char nim[15];    → Member kedua, bertipe string
+float ipk;       → Member ketiga, bertipe float
+};               → Penutup definisi struct, WAJIB diakhiri titik koma
+```
+
+Penamaan struct mengikuti *naming convention* yang telah kita pelajari, yaitu
+menggunakan **PascalCase** (misalnya `Mahasiswa`, `DataBuku`, `TitikKoordinat`).
+
+:::warning
+
+Definisi struct **wajib diakhiri dengan tanda titik koma (`;`)** setelah kurung
+kurawal penutup. Lupa menuliskan titik koma ini adalah salah satu kesalahan yang
+paling sering terjadi dan dapat menyebabkan pesan *error* yang membingungkan.
+
+:::
+
+:::info
+
+Mendefinisikan struct **belum membuat variabel apa pun** dan belum memesan
+memori. Definisi struct hanyalah **cetakan** (*blueprint*) yang memberi tahu
+compiler seperti apa bentuk data tersebut. Memori baru dipesan ketika kita
+membuat variabel dari struct tersebut.
+
+:::
+
+Definisi struct biasanya diletakkan **di luar dan sebelum** `main()`, agar
+struct tersebut dapat digunakan oleh `main()` maupun function-function lain di
+dalam program.
+
+---
+
+## Membuat Variabel Struct
+
+Setelah struct didefinisikan, kita dapat membuat variabel dari struct tersebut
+dengan sintaks:
+
+```c
+struct StructName variableName;
+```
+
+Contoh:
+
+```c
+struct Mahasiswa mhs1;
+struct Mahasiswa mhs2;
+```
+
+Kedua baris di atas membuat dua variabel, yaitu `mhs1` dan `mhs2`. Masing-masing
+variabel memiliki member `nama`, `nim`, dan `ipk` **sendiri-sendiri**.
+
+```text
+mhs1                      mhs2
+┌──────────────────┐      ┌──────────────────┐
+│ nama : ?         │      │ nama : ?         │
+│ nim  : ?         │      │ nim  : ?         │
+│ ipk  : ?         │      │ ipk  : ?         │
+└──────────────────┘      └──────────────────┘
+```
+
+Sama seperti variabel biasa, member dari variabel struct yang hanya dideklarasikan
+di dalam function belum memiliki nilai yang pasti (masih berisi *garbage value*).
+
+---
+
+## Mengakses Member Struct (Dot Operator)
+
+Untuk mengakses member dari sebuah variabel struct, kita menggunakan
+**dot operator** (`.`):
+
+```c
+variableName.memberName
+```
+
+Contoh:
+
+```c
+mhs1.ipk = 3.75;
+printf("%.2f\n", mhs1.ipk);
+```
+
+Perhatikan program lengkap berikut:
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+struct Mahasiswa {
+    char nama[50];
+    char nim[15];
+    float ipk;
+};
+
+int main(void) {
+    struct Mahasiswa mhs1;
+
+    // Mengisi member bertipe string menggunakan strcpy()
+    strcpy(mhs1.nama, "Budi Santoso");
+    strcpy(mhs1.nim, "2600001");
+
+    // Mengisi member bertipe angka menggunakan assignment biasa
+    mhs1.ipk = 3.75;
+
+    printf("Nama : %s\n", mhs1.nama);
+    printf("NIM  : %s\n", mhs1.nim);
+    printf("IPK  : %.2f\n", mhs1.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Nama : Budi Santoso
+NIM  : 2600001
+IPK  : 3.75
+```
+
+Kondisi variabel `mhs1` setelah diisi:
+
+```text
+mhs1
+┌────────────────────────┐
+│ nama : "Budi Santoso"  │
+│ nim  : "2600001"       │
+│ ipk  : 3.75            │
+└────────────────────────┘
+```
+
+Setiap member struct dapat diperlakukan **sama persis seperti variabel biasa**
+sesuai tipe datanya. `mhs1.ipk` diperlakukan seperti variabel `float`, sedangkan
+`mhs1.nama` diperlakukan seperti string (array of char).
+
+:::warning
+
+Perhatikan bahwa kita **tidak bisa** mengisi member string dengan tanda `=`
+seperti ini:
+
+```c
+mhs1.nama = "Budi Santoso";   // ERROR!
+```
+
+Seperti yang sudah kita pelajari pada materi String, array tidak dapat diisi
+ulang menggunakan assignment. Gunakan `strcpy()` dari library `string.h`:
+
+```c
+strcpy(mhs1.nama, "Budi Santoso");   // BENAR
+```
+
+:::
+
+---
+
+## Inisialisasi Struct
+
+Selain mengisi member satu per satu, kita juga dapat memberikan nilai awal
+langsung saat variabel struct dideklarasikan, mirip seperti inisialisasi array
+menggunakan `{}`.
+
+### 1. Inisialisasi Berdasarkan Urutan Member
+
+Nilai di dalam `{}` akan diberikan ke member **sesuai urutan** pada definisi
+struct.
+
+```c
+struct Mahasiswa mhs1 = {"Budi Santoso", "2600001", 3.75};
+```
+
+```text
+"Budi Santoso"  → nama  (member ke-1)
+"2600001"       → nim   (member ke-2)
+3.75            → ipk   (member ke-3)
+```
+
+### 2. Designated Initializer (C99)
+
+Kita juga dapat menyebutkan nama member secara langsung dengan format
+`.memberName = value`. Dengan cara ini, **urutan penulisan bebas** dan kode
+menjadi lebih mudah dibaca.
+
+```c
+struct Mahasiswa mhs2 = {.ipk = 3.90, .nama = "Siti Aminah", .nim = "2600002"};
+```
+
+### 3. Mengisi Seluruh Member dengan Nol
+
+Member yang tidak diberikan nilai saat inisialisasi akan **otomatis bernilai 0**
+(untuk string berarti string kosong). Oleh karena itu, kita bisa menulis:
+
+```c
+struct Mahasiswa mhs3 = {0};
+```
+
+### Contoh Program Inisialisasi
+
+```c
+#include <stdio.h>
+
+struct Mahasiswa {
+    char nama[50];
+    char nim[15];
+    float ipk;
+};
+
+int main(void) {
+    // 1. Inisialisasi berdasarkan urutan member
+    struct Mahasiswa mhs1 = {"Budi Santoso", "2600001", 3.75};
+
+    // 2. Designated initializer (urutan bebas)
+    struct Mahasiswa mhs2 = {.ipk = 3.90, .nama = "Siti Aminah", .nim = "2600002"};
+
+    // 3. Seluruh member diisi nilai nol
+    struct Mahasiswa mhs3 = {0};
+
+    printf("%s | %s | %.2f\n", mhs1.nama, mhs1.nim, mhs1.ipk);
+    printf("%s | %s | %.2f\n", mhs2.nama, mhs2.nim, mhs2.ipk);
+    printf("[%s] | [%s] | %.2f\n", mhs3.nama, mhs3.nim, mhs3.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Budi Santoso | 2600001 | 3.75
+Siti Aminah | 2600002 | 3.90
+[] | [] | 0.00
+```
+
+Pada `mhs3`, member `nama` dan `nim` berisi string kosong (sehingga tidak ada
+teks di antara `[` dan `]`), sedangkan `ipk` bernilai `0.00`.
+
+:::note
+
+Mengisi string menggunakan `"..."` hanya diperbolehkan **saat inisialisasi**.
+Jika variabel struct sudah dibuat sebelumnya, gunakan `strcpy()` untuk mengubah
+member bertipe string.
+
+:::
+
+---
+
+## Input Data ke dalam Struct
+
+Kita juga dapat meminta pengguna mengisi member struct menggunakan `scanf()`.
+Aturannya sama seperti variabel biasa:
+
+- Member bertipe angka (`int`, `float`, `double`, `char`) **memerlukan** `&`.
+- Member bertipe string (array of char) **tidak memerlukan** `&`.
+
+```c
+#include <stdio.h>
+
+struct Mahasiswa {
+    char nama[50];
+    char nim[15];
+    float ipk;
+};
+
+int main(void) {
+    struct Mahasiswa mhs;
+
+    printf("Masukkan nama : ");
+    scanf(" %49[^\n]", mhs.nama);   // nama boleh mengandung spasi
+
+    printf("Masukkan NIM  : ");
+    scanf("%14s", mhs.nim);
+
+    printf("Masukkan IPK  : ");
+    scanf("%f", &mhs.ipk);
+
+    printf("\n=== Data Mahasiswa ===\n");
+    printf("Nama : %s\n", mhs.nama);
+    printf("NIM  : %s\n", mhs.nim);
+    printf("IPK  : %.2f\n", mhs.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Masukkan nama : Budi Santoso
+Masukkan NIM  : 2600001
+Masukkan IPK  : 3.75
+
+=== Data Mahasiswa ===
+Nama : Budi Santoso
+NIM  : 2600001
+IPK  : 3.75
+```
+
+Mari kita perhatikan beberapa baris penting:
+
+```c
+scanf(" %49[^\n]", mhs.nama);
+```
+
+- `[^\n]` adalah **scanset** yang sudah kita pelajari pada materi String. Scanset
+  ini membaca semua karakter hingga bertemu *newline*, sehingga nama yang
+  mengandung spasi tetap terbaca utuh.
+- Angka `49` membatasi jumlah karakter yang dibaca agar tidak melebihi ukuran
+  array `nama[50]` (1 tempat disisakan untuk `\0`).
+- Spasi sebelum `%` berfungsi untuk **melewati** sisa *whitespace* (termasuk
+  `\n` dari tombol Enter sebelumnya) yang masih tertinggal.
+
+```c
+scanf("%f", &mhs.ipk);
+```
+
+Operator `.` memiliki prioritas lebih tinggi daripada `&`, sehingga `&mhs.ipk`
+dibaca sebagai `&(mhs.ipk)`, yaitu **alamat dari member `ipk`** milik `mhs`.
+
+---
+
+## typedef
+
+Kalian mungkin merasa menulis `struct Mahasiswa` berulang kali cukup panjang.
+Bahasa C menyediakan keyword **`typedef`** untuk memberikan **nama alias** pada
+sebuah tipe data.
+
+Sintaks dasar `typedef`:
+
+```c
+typedef existingType newName;
+```
+
+Contoh sederhana:
+
+```c
+typedef float Nilai;
+
+Nilai uts = 85.5;   // sama dengan: float uts = 85.5;
+```
+
+### typedef pada Struct
+
+`typedef` paling sering digunakan bersama struct. Ada dua cara penulisan yang
+umum digunakan.
+
+**Cara 1: Tanpa nama tag**
+
+```c
+typedef struct {
+    char nama[50];
+    char nim[15];
+    float ipk;
+} Mahasiswa;
+```
+
+**Cara 2: Dengan nama tag**
+
+```c
+typedef struct Mahasiswa {
+    char nama[50];
+    char nim[15];
+    float ipk;
+} Mahasiswa;
+```
+
+Dengan kedua cara tersebut, kita cukup menulis `Mahasiswa` tanpa keyword `struct`
+saat membuat variabel:
+
+| Tanpa `typedef`                | Dengan `typedef`        |
+| ------------------------------ | ----------------------- |
+| `struct Mahasiswa mhs1;`       | `Mahasiswa mhs1;`       |
+| `struct Mahasiswa daftar[10];` | `Mahasiswa daftar[10];` |
+| `struct Mahasiswa *ptr;`       | `Mahasiswa *ptr;`       |
+
+Contoh program:
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    char nama[50];
+    char nim[15];
+    float ipk;
+} Mahasiswa;
+
+int main(void) {
+    Mahasiswa mhs = {"Budi Santoso", "2600001", 3.75};
+
+    printf("%s (%s) - IPK %.2f\n", mhs.nama, mhs.nim, mhs.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Budi Santoso (2600001) - IPK 3.75
+```
+
+:::tip
+
+Mulai dari bagian ini, contoh program akan menggunakan `typedef` agar kode lebih
+ringkas. Ingat bahwa `typedef` **tidak membuat tipe data baru**, ia hanya
+memberikan nama lain untuk tipe yang sudah ada.
+
+Pada beberapa kasus, misalnya struct yang memiliki member berupa pointer ke
+tipe dirinya sendiri, nama tag (Cara 2) tetap diperlukan.
+
+:::
+
+---
+
+## Operasi pada Struct
+
+### Menyalin Struct (Assignment)
+
+Berbeda dengan array, variabel struct **dapat disalin** ke variabel struct lain
+dengan tipe yang sama menggunakan tanda `=`. Seluruh member, **termasuk array
+di dalamnya**, akan ikut disalin.
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char nama[50];
+    float ipk;
+} Mahasiswa;
+
+int main(void) {
+    Mahasiswa asli = {"Budi", 3.75};
+    Mahasiswa salinan = asli;   // seluruh member disalin
+
+    // Mengubah salinan
+    strcpy(salinan.nama, "Andi");
+    salinan.ipk = 2.50;
+
+    printf("asli    : %s, %.2f\n", asli.nama, asli.ipk);
+    printf("salinan : %s, %.2f\n", salinan.nama, salinan.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+asli    : Budi, 3.75
+salinan : Andi, 2.50
+```
+
+Mengapa `asli` tidak ikut berubah?
+
+Karena baris `Mahasiswa salinan = asli;` membuat **salinan nilai** yang benar-benar
+terpisah di memori. Mengubah `salinan` tidak memengaruhi `asli`, sama seperti
+ketika kita menyalin nilai variabel `int`.
+
+```text
+asli                     salinan
+┌────────────────┐       ┌────────────────┐
+│ nama : "Budi"  │       │ nama : "Andi"  │
+│ ipk  : 3.75    │       │ ipk  : 2.50    │
+└────────────────┘       └────────────────┘
+  (tidak berubah)          (yang diubah)
+```
+
+### Membandingkan Struct
+
+Walaupun struct dapat disalin dengan `=`, struct **tidak dapat dibandingkan**
+secara langsung menggunakan `==` atau `!=`.
+
+```c
+if (a == b) { }   // ERROR! Struct tidak bisa dibandingkan langsung
+```
+
+Untuk membandingkan dua struct, kita harus membandingkan **member satu per satu**:
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    int x;
+    int y;
+} Titik;
+
+int main(void) {
+    Titik a = {3, 4};
+    Titik b = {3, 4};
+
+    // Bandingkan member satu per satu
+    if (a.x == b.x && a.y == b.y) {
+        printf("Titik a dan b sama\n");
+    } else {
+        printf("Titik a dan b berbeda\n");
+    }
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Titik a dan b sama
+```
+
+:::tip
+
+Jika member yang dibandingkan berupa string, gunakan `strcmp()` dari library
+`string.h`, bukan `==`. Contoh: `strcmp(a.nim, b.nim) == 0`.
+
+:::
+
+---
+
+## Array of Struct
+
+Sekarang kita kembali ke permasalahan awal: bagaimana cara menyimpan data
+**banyak mahasiswa**? Jawabannya adalah dengan menggabungkan array dan struct,
+yaitu **array of struct**.
+
+Sintaksnya sama seperti membuat array biasa:
+
+```c
+StructName arrayName[size];
+```
+
+Contoh:
+
+```c
+Mahasiswa daftar[3];
+```
+
+Baris tersebut membuat array bernama `daftar` yang berisi **3 buah struct**
+`Mahasiswa`. Setiap elemen array memiliki `nama`, `nim`, dan `ipk` sendiri.
+
+```text
+daftar
+┌─────────────────┬─────────────────┬─────────────────┐
+│    daftar[0]    │    daftar[1]    │    daftar[2]    │
+├─────────────────┼─────────────────┼─────────────────┤
+│ nama: "Budi"    │ nama: "Siti"    │ nama: "Andi"    │
+│ nim : "2600001" │ nim : "2600002" │ nim : "2600003" │
+│ ipk : 3.75      │ ipk : 3.90      │ ipk : 3.40      │
+└─────────────────┴─────────────────┴─────────────────┘
+```
+
+Untuk mengakses member dari salah satu elemen, gabungkan **indexing** dan
+**dot operator**:
+
+```c
+daftar[1].nama   // nama milik mahasiswa pada indeks 1 → "Siti"
+daftar[2].ipk    // ipk milik mahasiswa pada indeks 2 → 3.40
+```
+
+### Contoh Program Array of Struct
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    char nama[50];
+    char nim[15];
+    float ipk;
+} Mahasiswa;
+
+int main(void) {
+    Mahasiswa daftar[3] = {
+        {"Budi", "2600001", 3.75},
+        {"Siti", "2600002", 3.90},
+        {"Andi", "2600003", 3.40}
+    };
+
+    printf("No  Nama       NIM        IPK\n");
+    printf("---------------------------------\n");
+
+    for (int i = 0; i < 3; i++) {
+        printf("%-3d %-10s %-10s %.2f\n", i + 1, daftar[i].nama, daftar[i].nim, daftar[i].ipk);
+    }
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+No  Nama       NIM        IPK
+---------------------------------
+1   Budi       2600001    3.75
+2   Siti       2600002    3.90
+3   Andi       2600003    3.40
+```
+
+Perhatikan format specifier `%-10s` dan `%-3d` pada `printf()`:
+
+- Angka `10` menentukan **lebar minimal** kolom, yaitu 10 karakter.
+- Tanda `-` membuat teks **rata kiri**. Tanpa tanda `-`, teks akan rata kanan.
+
+Dengan cara ini, data dapat ditampilkan dalam bentuk tabel yang rapi.
+
+### Input Array of Struct dengan Loop
+
+Kita juga dapat mengisi array of struct berdasarkan input pengguna menggunakan
+loop:
+
+```c
+#include <stdio.h>
+
+#define MAX_MAHASISWA 50
+
+typedef struct {
+    char nama[50];
+    float ipk;
+} Mahasiswa;
+
+int main(void) {
+    Mahasiswa daftar[MAX_MAHASISWA];
+    int n;
+
+    printf("Jumlah mahasiswa: ");
+    scanf("%d", &n);
+
+    for (int i = 0; i < n; i++) {
+        printf("\nMahasiswa ke-%d\n", i + 1);
+        printf("Nama : ");
+        scanf(" %49[^\n]", daftar[i].nama);
+        printf("IPK  : ");
+        scanf("%f", &daftar[i].ipk);
+    }
+
+    float total = 0;
+    for (int i = 0; i < n; i++) {
+        total += daftar[i].ipk;
+    }
+
+    printf("\nRata-rata IPK: %.2f\n", total / n);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Jumlah mahasiswa: 3
+
+Mahasiswa ke-1
+Nama : Budi Santoso
+IPK  : 3.75
+
+Mahasiswa ke-2
+Nama : Siti Aminah
+IPK  : 3.90
+
+Mahasiswa ke-3
+Nama : Andi Wijaya
+IPK  : 3.40
+
+Rata-rata IPK: 3.68
+```
+
+`MAX_MAHASISWA` adalah sebuah **konstanta** yang dibuat menggunakan preprocessor
+directive `#define`. Sesuai *naming convention*, konstanta ditulis dengan
+`SCREAMING_SNAKE_CASE`. Konstanta ini menentukan kapasitas maksimal array.
+
+:::warning
+
+Program di atas belum memeriksa apakah `n` melebihi `MAX_MAHASISWA`. Jika
+pengguna memasukkan angka yang lebih besar dari 50, program akan menulis data di
+luar batas array. Pada bagian Studi Kasus, kita akan menambahkan validasi untuk
+mencegah hal ini.
+
+:::
+
+---
+
+## Nested Struct
+
+Member dari sebuah struct dapat berupa **struct lain**. Struct yang berada di
+dalam struct lain disebut **nested struct**.
+
+Misalnya, kita ingin menyimpan tanggal lahir mahasiswa. Tanggal terdiri dari
+hari, bulan, dan tahun, sehingga kita dapat membuatnya sebagai struct tersendiri:
+
+```c
+typedef struct {
+    int hari;
+    int bulan;
+    int tahun;
+} Tanggal;
+
+typedef struct {
+    char nama[50];
+    char nim[15];
+    Tanggal tanggalLahir;   // struct di dalam struct
+} Mahasiswa;
+```
+
+:::note
+
+Struct `Tanggal` harus didefinisikan **sebelum** struct `Mahasiswa`, karena
+compiler perlu mengetahui bentuk `Tanggal` terlebih dahulu sebelum digunakan
+sebagai member.
+
+:::
+
+Untuk mengakses member dari nested struct, gunakan dot operator **secara
+bertingkat**:
+
+```c
+mhs.tanggalLahir.tahun
+```
+
+```text
+mhs.tanggalLahir.tahun
+│   │            │
+│   │            └── member "tahun" milik tanggalLahir
+│   └── member "tanggalLahir" milik mhs (bertipe Tanggal)
+└── variabel bertipe Mahasiswa
+```
+
+Contoh program lengkap:
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    int hari;
+    int bulan;
+    int tahun;
+} Tanggal;
+
+typedef struct {
+    char nama[50];
+    char nim[15];
+    Tanggal tanggalLahir;   // struct di dalam struct
+} Mahasiswa;
+
+int main(void) {
+    Mahasiswa mhs = {"Budi Santoso", "2600001", {17, 8, 2007}};
+
+    printf("Nama          : %s\n", mhs.nama);
+    printf("Tanggal lahir : %02d-%02d-%d\n",
+           mhs.tanggalLahir.hari,
+           mhs.tanggalLahir.bulan,
+           mhs.tanggalLahir.tahun);
+
+    // Mengubah member dari struct yang bersarang
+    mhs.tanggalLahir.tahun = 2006;
+    printf("Tahun lahir diperbarui: %d\n", mhs.tanggalLahir.tahun);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Nama          : Budi Santoso
+Tanggal lahir : 17-08-2007
+Tahun lahir diperbarui: 2006
+```
+
+Perhatikan inisialisasi `{17, 8, 2007}` yang berada di dalam `{}` utama. Nilai
+tersebut diberikan kepada member `tanggalLahir`. Format `%02d` digunakan agar
+angka selalu ditampilkan **minimal 2 digit** dengan tambahan angka 0 di depan
+(misalnya `8` menjadi `08`).
+
+---
+
+## Pointer to Struct
+
+Pada Week 5 dan Week 7, kita telah mempelajari bahwa pointer adalah variabel
+yang menyimpan alamat dari variabel lain. Pointer juga dapat menunjuk ke
+variabel bertipe struct.
+
+```c
+Mahasiswa mhs = {"Budi", 3.75};
+Mahasiswa *ptr = &mhs;   // ptr menyimpan alamat mhs
+```
+
+```text
+   ptr                       mhs
+┌──────────┐       ┌──────────────────┐
+│  &mhs  ──┼──────►│ nama : "Budi"    │
+└──────────┘       │ ipk  : 3.75      │
+                   └──────────────────┘
+```
+
+### Mengakses Member melalui Pointer
+
+Untuk mengakses member melalui pointer, kita bisa melakukan *dereference*
+terlebih dahulu, lalu menggunakan dot operator:
+
+```c
+(*ptr).ipk
+```
+
+Tanda kurung **wajib** ditulis. Karena operator `.` memiliki prioritas lebih
+tinggi daripada `*`, tanpa tanda kurung `*ptr.ipk` akan dibaca sebagai
+`*(ptr.ipk)`, dan ini akan menyebabkan *error* karena `ptr` bukan struct.
+
+### Arrow Operator (`->`)
+
+Karena penulisan `(*ptr).ipk` cukup merepotkan, bahasa C menyediakan
+**arrow operator** (`->`) sebagai cara singkatnya:
+
+```c
+ptr->ipk    // sama persis dengan (*ptr).ipk
+```
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    char nama[50];
+    float ipk;
+} Mahasiswa;
+
+int main(void) {
+    Mahasiswa mhs = {"Budi", 3.75};
+    Mahasiswa *ptr = &mhs;   // ptr menyimpan alamat mhs
+
+    printf("Menggunakan (*ptr).ipk : %.2f\n", (*ptr).ipk);
+    printf("Menggunakan ptr->ipk   : %.2f\n", ptr->ipk);
+
+    ptr->ipk = 3.80;   // mengubah mhs melalui pointer
+    printf("Nilai mhs.ipk sekarang : %.2f\n", mhs.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Menggunakan (*ptr).ipk : 3.75
+Menggunakan ptr->ipk   : 3.75
+Nilai mhs.ipk sekarang : 3.80
+```
+
+Karena `ptr` menunjuk ke `mhs`, mengubah `ptr->ipk` sama artinya dengan mengubah
+`mhs.ipk` secara langsung.
+
+:::tip
+
+Cara mudah mengingat kapan memakai `.` dan kapan memakai `->`:
+
+- Jika yang kalian pegang adalah **variabel struct** → gunakan `.`
+  (contoh: `mhs.ipk`)
+- Jika yang kalian pegang adalah **pointer ke struct** → gunakan `->`
+  (contoh: `ptr->ipk`)
+
+:::
+
+---
+
+## Struct dan Function
+
+Struct dapat digunakan sebagai parameter maupun *return type* sebuah function.
+Hal ini membuat function dapat menerima atau menghasilkan satu kesatuan data
+sekaligus.
+
+### Passing Struct by Value
+
+Seperti yang telah kita pelajari pada Week 6, argument dikirim ke function
+**by value**. Hal yang sama berlaku untuk struct: function menerima **salinan**
+dari seluruh struct.
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    char nama[50];
+    float ipk;
+} Mahasiswa;
+
+void ubahIpk(Mahasiswa mhs) {
+    mhs.ipk = 4.00;
+    printf("IPK di dalam function : %.2f\n", mhs.ipk);
+}
+
+int main(void) {
+    Mahasiswa budi = {"Budi", 3.75};
+
+    ubahIpk(budi);
+    printf("IPK di dalam main     : %.2f\n", budi.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+IPK di dalam function : 4.00
+IPK di dalam main     : 3.75
+```
+
+Nilai `budi.ipk` di dalam `main()` tidak berubah, karena yang diubah oleh
+`ubahIpk()` hanyalah **salinan** dari `budi`.
+
+### Passing Pointer to Struct
+
+Agar function dapat **mengubah** struct milik pemanggil, kirimkan **alamat**
+struct tersebut, lalu terima menggunakan parameter pointer:
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    char nama[50];
+    float ipk;
+} Mahasiswa;
+
+void ubahIpk(Mahasiswa *mhs) {
+    mhs->ipk = 4.00;
+    printf("IPK di dalam function : %.2f\n", mhs->ipk);
+}
+
+int main(void) {
+    Mahasiswa budi = {"Budi", 3.75};
+
+    ubahIpk(&budi);   // kirim alamat budi
+    printf("IPK di dalam main     : %.2f\n", budi.ipk);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+IPK di dalam function : 4.00
+IPK di dalam main     : 4.00
+```
+
+Sekarang `budi.ipk` ikut berubah, karena function bekerja langsung pada alamat
+memori milik `budi`.
+
+```text
+By value                          By pointer
+
+budi ──(disalin)──► mhs           budi ◄──(alamat)── mhs
+  │                  │              ▲
+  │                  └─ diubah      └─ diubah langsung melalui mhs->ipk
+  └─ tetap 3.75
+```
+
+### Returning Struct dari Function
+
+Function juga dapat **mengembalikan** sebuah struct. Hal ini berguna untuk
+membuat function yang "merakit" sebuah data.
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char nama[50];
+    char nim[15];
+    float ipk;
+} Mahasiswa;
+
+Mahasiswa buatMahasiswa(const char *nama, const char *nim, float ipk) {
+    Mahasiswa mhs;
+
+    strcpy(mhs.nama, nama);
+    strcpy(mhs.nim, nim);
+    mhs.ipk = ipk;
+
+    return mhs;
+}
+
+void tampilkanMahasiswa(const Mahasiswa *mhs) {
+    printf("%s (%s) - IPK %.2f\n", mhs->nama, mhs->nim, mhs->ipk);
+}
+
+int main(void) {
+    Mahasiswa mhs1 = buatMahasiswa("Budi Santoso", "2600001", 3.75);
+    Mahasiswa mhs2 = buatMahasiswa("Siti Aminah", "2600002", 3.90);
+
+    tampilkanMahasiswa(&mhs1);
+    tampilkanMahasiswa(&mhs2);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Budi Santoso (2600001) - IPK 3.75
+Siti Aminah (2600002) - IPK 3.90
+```
+
+Perhatikan parameter `const Mahasiswa *mhs` pada `tampilkanMahasiswa()`:
+
+- Kita mengirim **pointer** agar seluruh isi struct tidak perlu disalin. Ini
+  lebih efisien, terutama jika struct berukuran besar.
+- Keyword `const` menandakan bahwa function **hanya membaca** data dan tidak
+  boleh mengubahnya. Jika kita tidak sengaja menulis `mhs->ipk = 0;` di dalam
+  function tersebut, compiler akan menampilkan *error*.
+
+:::tip
+
+Pedoman sederhana saat mengirim struct ke function:
+
+| Kebutuhan                                  | Bentuk Parameter       |
+| ------------------------------------------ | ---------------------- |
+| Hanya membaca data (struct kecil)          | `Mahasiswa mhs`        |
+| Hanya membaca data (lebih efisien)         | `const Mahasiswa *mhs` |
+| Mengubah data milik pemanggil              | `Mahasiswa *mhs`       |
+
+:::
+
+---
+
+## Struct dan Dynamic Memory Allocation
+
+Pada Week 7, kita telah mempelajari `malloc()` dan `free()`. Keduanya juga dapat
+digunakan untuk membuat array of struct yang ukurannya ditentukan saat program
+berjalan.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    char nama[50];
+    float ipk;
+} Mahasiswa;
+
+int main(void) {
+    int n;
+
+    printf("Jumlah mahasiswa: ");
+    scanf("%d", &n);
+
+    // Alokasikan memori untuk n buah Mahasiswa
+    Mahasiswa *daftar = malloc(n * sizeof(Mahasiswa));
+    if (daftar == NULL) {
+        printf("Alokasi memori gagal!\n");
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("Nama dan IPK mahasiswa ke-%d: ", i + 1);
+        scanf("%49s %f", daftar[i].nama, &daftar[i].ipk);
+    }
+
+    printf("\nData yang tersimpan:\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d. %s - %.2f\n", i + 1, daftar[i].nama, daftar[i].ipk);
+    }
+
+    free(daftar);   // kembalikan memori setelah selesai
+    daftar = NULL;
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Jumlah mahasiswa: 3
+Nama dan IPK mahasiswa ke-1: Budi 3.75
+Nama dan IPK mahasiswa ke-2: Siti 3.90
+Nama dan IPK mahasiswa ke-3: Andi 3.40
+
+Data yang tersimpan:
+1. Budi - 3.75
+2. Siti - 3.90
+3. Andi - 3.40
+```
+
+Baris `malloc(n * sizeof(Mahasiswa))` memesan memori sebesar `n` kali ukuran
+satu struct `Mahasiswa`. Karena `daftar` adalah pointer yang menunjuk ke awal
+blok memori tersebut, kita tetap dapat mengaksesnya dengan indexing seperti
+array biasa, yaitu `daftar[i].nama`.
+
+:::warning
+
+Jangan lupa memanggil `free()` setelah memori tidak lagi digunakan untuk
+mencegah *memory leak*, dan selalu periksa apakah `malloc()` mengembalikan
+`NULL`.
+
+:::
+
+---
+
+## Ukuran Struct (sizeof dan Padding)
+
+Kita dapat mengetahui ukuran sebuah struct menggunakan `sizeof()`. Namun,
+ukuran struct **tidak selalu sama** dengan jumlah ukuran seluruh member-nya.
+
+Perhatikan contoh berikut:
+
+```c
+#include <stdio.h>
+
+struct ContohA {
+    char a;
+    int b;
+    char c;
+};
+
+struct ContohB {
+    char a;
+    char c;
+    int b;
+};
+
+int main(void) {
+    printf("Ukuran ContohA: %zu bytes\n", sizeof(struct ContohA));
+    printf("Ukuran ContohB: %zu bytes\n", sizeof(struct ContohB));
+
+    return 0;
+}
+```
+
+**Output di terminal** (pada umumnya, di sistem 64-bit):
+
+```text
+Ukuran ContohA: 12 bytes
+Ukuran ContohB: 8 bytes
+```
+
+Kedua struct memiliki member yang sama (dua `char` dan satu `int`, totalnya
+1 + 1 + 4 = 6 byte), tetapi ukurannya berbeda. Mengapa?
+
+Agar CPU dapat membaca data dengan lebih cepat, compiler menyusun member struct
+pada alamat memori yang "rapi" (*alignment*). Misalnya, `int` umumnya diletakkan
+pada alamat kelipatan 4. Untuk memenuhi aturan tersebut, compiler menyisipkan
+byte kosong yang disebut **padding**.
+
+```text
+ContohA (12 bytes)
+┌───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┐
+│ a │ ░ │ ░ │ ░ │ b │ b │ b │ b │ c │ ░ │ ░ │ ░ │
+└───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───┘
+
+ContohB (8 bytes)
+┌───┬───┬───┬───┬───┬───┬───┬───┐
+│ a │ c │ ░ │ ░ │ b │ b │ b │ b │
+└───┴───┴───┴───┴───┴───┴───┴───┘
+
+░ = padding (byte kosong)
+```
+
+:::info
+
+Ukuran padding bergantung pada compiler dan arsitektur yang digunakan. Untuk
+materi ini, cukup pahami bahwa ukuran struct **bisa lebih besar** dari jumlah
+ukuran member-nya. Karena itu, selalu gunakan `sizeof()` ketika membutuhkan
+ukuran struct (misalnya saat menggunakan `malloc()`), jangan menghitungnya
+secara manual.
+
+:::
+
+---
+
+## Studi Kasus: Program Nilai Mahasiswa
+
+Sekarang mari kita gabungkan seluruh konsep yang telah dipelajari ke dalam satu
+program utuh.
+
+**Deskripsi program:**
+
+1. Pengguna memasukkan jumlah mahasiswa.
+2. Untuk setiap mahasiswa, pengguna memasukkan nama, NIM, nilai tugas, UTS, dan
+   UAS.
+3. Program menghitung nilai akhir dengan bobot: **Tugas 30%**, **UTS 30%**, dan
+   **UAS 40%**.
+4. Program menentukan grade berdasarkan nilai akhir.
+5. Program menampilkan seluruh data dalam bentuk tabel, beserta mahasiswa dengan
+   nilai tertinggi.
+
+Ketentuan grade:
+
+| Nilai Akhir           | Grade |
+| --------------------- | ----- |
+| `nilai >= 85`         | A     |
+| `70 <= nilai < 85`    | B     |
+| `55 <= nilai < 70`    | C     |
+| `40 <= nilai < 55`    | D     |
+| `nilai < 40`          | E     |
+
+### Kode Program
+
+```c
+#include <stdio.h>
+
+#define MAX_MAHASISWA 50
+
+typedef struct {
+    char nama[50];
+    char nim[15];
+    float tugas;
+    float uts;
+    float uas;
+    float nilaiAkhir;
+    char grade;
+} Mahasiswa;
+
+// Function prototype
+void inputMahasiswa(Mahasiswa *mhs);
+char tentukanGrade(float nilai);
+void hitungNilai(Mahasiswa *mhs);
+void tampilkanTabel(const Mahasiswa daftar[], int n);
+int cariIndexTerbaik(const Mahasiswa daftar[], int n);
+
+int main(void) {
+    Mahasiswa daftar[MAX_MAHASISWA];
+    int n;
+
+    printf("Jumlah mahasiswa (1-%d): ", MAX_MAHASISWA);
+    scanf("%d", &n);
+
+    if (n < 1 || n > MAX_MAHASISWA) {
+        printf("Jumlah mahasiswa tidak valid!\n");
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("\n--- Mahasiswa ke-%d ---\n", i + 1);
+        inputMahasiswa(&daftar[i]);
+        hitungNilai(&daftar[i]);
+    }
+
+    tampilkanTabel(daftar, n);
+
+    int terbaik = cariIndexTerbaik(daftar, n);
+    printf("\nNilai tertinggi: %s (%s) dengan nilai %.2f\n",
+           daftar[terbaik].nama, daftar[terbaik].nim, daftar[terbaik].nilaiAkhir);
+
+    return 0;
+}
+
+void inputMahasiswa(Mahasiswa *mhs) {
+    printf("Nama        : ");
+    scanf(" %49[^\n]", mhs->nama);
+    printf("NIM         : ");
+    scanf("%14s", mhs->nim);
+    printf("Nilai Tugas : ");
+    scanf("%f", &mhs->tugas);
+    printf("Nilai UTS   : ");
+    scanf("%f", &mhs->uts);
+    printf("Nilai UAS   : ");
+    scanf("%f", &mhs->uas);
+}
+
+char tentukanGrade(float nilai) {
+    if (nilai >= 85) {
+        return 'A';
+    } else if (nilai >= 70) {
+        return 'B';
+    } else if (nilai >= 55) {
+        return 'C';
+    } else if (nilai >= 40) {
+        return 'D';
+    } else {
+        return 'E';
+    }
+}
+
+void hitungNilai(Mahasiswa *mhs) {
+    mhs->nilaiAkhir = 0.3 * mhs->tugas + 0.3 * mhs->uts + 0.4 * mhs->uas;
+    mhs->grade = tentukanGrade(mhs->nilaiAkhir);
+}
+
+void tampilkanTabel(const Mahasiswa daftar[], int n) {
+    printf("\n%-4s%-20s%-10s%-8s%s\n", "No", "Nama", "NIM", "Nilai", "Grade");
+    printf("------------------------------------------------\n");
+
+    for (int i = 0; i < n; i++) {
+        printf("%-4d%-20s%-10s%-8.2f%c\n",
+               i + 1, daftar[i].nama, daftar[i].nim,
+               daftar[i].nilaiAkhir, daftar[i].grade);
+    }
+}
+
+int cariIndexTerbaik(const Mahasiswa daftar[], int n) {
+    int indexTerbaik = 0;
+
+    for (int i = 1; i < n; i++) {
+        if (daftar[i].nilaiAkhir > daftar[indexTerbaik].nilaiAkhir) {
+            indexTerbaik = i;
+        }
+    }
+
+    return indexTerbaik;
+}
+```
+
+**Output di terminal:**
+
+```text
+Jumlah mahasiswa (1-50): 3
+
+--- Mahasiswa ke-1 ---
+Nama        : Budi Santoso
+NIM         : 2600001
+Nilai Tugas : 80
+Nilai UTS   : 75
+Nilai UAS   : 90
+
+--- Mahasiswa ke-2 ---
+Nama        : Siti Aminah
+NIM         : 2600002
+Nilai Tugas : 90
+Nilai UTS   : 88
+Nilai UAS   : 92
+
+--- Mahasiswa ke-3 ---
+Nama        : Andi Wijaya
+NIM         : 2600003
+Nilai Tugas : 60
+Nilai UTS   : 55
+Nilai UAS   : 50
+
+No  Nama                NIM       Nilai   Grade
+------------------------------------------------
+1   Budi Santoso        2600001   82.50   B
+2   Siti Aminah         2600002   90.20   A
+3   Andi Wijaya         2600003   54.50   D
+
+Nilai tertinggi: Siti Aminah (2600002) dengan nilai 90.20
+```
+
+### Memahami Kode
+
+Mari kita bahas bagian-bagian penting dari program tersebut.
+
+**1. Struct `Mahasiswa`**
+
+Struct menyimpan seluruh data milik satu mahasiswa: data identitas (`nama`,
+`nim`), nilai-nilai yang diinput (`tugas`, `uts`, `uas`), serta hasil
+perhitungan (`nilaiAkhir`, `grade`). Dengan begitu, data satu mahasiswa tidak
+akan tertukar dengan data mahasiswa lain.
+
+**2. Validasi jumlah mahasiswa**
+
+```c
+if (n < 1 || n > MAX_MAHASISWA) {
+    printf("Jumlah mahasiswa tidak valid!\n");
+    return 1;
+}
+```
+
+Pengecekan ini mencegah program menulis data di luar batas array `daftar`.
+
+**3. Mengirim alamat elemen array ke function**
+
+```c
+inputMahasiswa(&daftar[i]);
+hitungNilai(&daftar[i]);
+```
+
+`&daftar[i]` adalah alamat dari elemen ke-`i`. Karena function menerima pointer,
+perubahan yang dilakukan di dalam `inputMahasiswa()` dan `hitungNilai()`
+langsung tersimpan ke dalam array `daftar` milik `main()`.
+
+**4. Menggunakan `->` di dalam function**
+
+```c
+mhs->nilaiAkhir = 0.3 * mhs->tugas + 0.3 * mhs->uts + 0.4 * mhs->uas;
+```
+
+Karena `mhs` adalah pointer, member diakses menggunakan arrow operator.
+
+Perhatikan juga `scanf("%f", &mhs->tugas);`. Operator `->` dijalankan lebih
+dahulu daripada `&`, sehingga `&mhs->tugas` berarti **alamat dari member
+`tugas`**, yaitu `&(mhs->tugas)`.
+
+**5. Mengirim array of struct ke function**
+
+```c
+void tampilkanTabel(const Mahasiswa daftar[], int n)
+```
+
+Sama seperti array biasa, ketika array of struct dikirim ke function, yang
+sebenarnya dikirim adalah alamat elemen pertamanya. Keyword `const` memastikan
+function ini hanya membaca data tanpa mengubahnya.
+
+**6. Mencari nilai tertinggi**
+
+Function `cariIndexTerbaik()` mengembalikan **indeks** mahasiswa dengan nilai
+akhir tertinggi. Dengan indeks tersebut, `main()` dapat mengakses seluruh data
+mahasiswa terbaik, tidak hanya nilainya saja.
+
+---
+
+## Best Practices for Using Struct
+
+**1. Kelompokkan hanya data yang saling berkaitan**
+
+Struct `Mahasiswa` sebaiknya hanya berisi data milik seorang mahasiswa. Jangan
+mencampurkan data lain yang tidak berhubungan, misalnya jumlah total mahasiswa.
+
+**2. Gunakan nama yang jelas dan konsisten**
+
+Gunakan `PascalCase` untuk nama struct (`Mahasiswa`, `DataBuku`) dan `camelCase`
+untuk nama member serta variabel (`nilaiAkhir`, `tanggalLahir`).
+
+**3. Gunakan `typedef` agar kode lebih ringkas**
+
+`Mahasiswa mhs;` lebih mudah dibaca daripada `struct Mahasiswa mhs;`, terutama
+ketika struct digunakan berkali-kali.
+
+**4. Gunakan pointer saat mengirim struct ke function**
+
+Gunakan `const StructName *` jika function hanya membaca data, dan `StructName *`
+jika function perlu mengubah data.
+
+**5. Selalu inisialisasi struct**
+
+Gunakan `{0}` atau isi seluruh member sebelum digunakan agar tidak ada member
+yang berisi *garbage value*.
+
+**6. Batasi panjang input string**
+
+Gunakan batas lebar seperti `%49s` atau `%49[^\n]` agar input tidak melebihi
+ukuran array member.
+
+---
+
+## Common Mistakes to Avoid
+
+### 1. Lupa Titik Koma Setelah Definisi Struct
+
+Contoh yang salah:
+
+```c
+struct Mahasiswa {
+    char nama[50];
+    float ipk;
+}   // tidak ada titik koma!
+
+int main(void) {
+    // ...
+}
+```
+
+Perbaikannya:
+
+```c
+struct Mahasiswa {
+    char nama[50];
+    float ipk;
+};
+```
+
+### 2. Mengisi Member String dengan `=`
+
+Contoh yang salah:
+
+```c
+mhs.nama = "Budi";   // ERROR: array tidak bisa di-assign
+```
+
+Perbaikannya:
+
+```c
+strcpy(mhs.nama, "Budi");
+```
+
+### 3. Lupa Keyword `struct` Tanpa `typedef`
+
+Jika struct didefinisikan **tanpa** `typedef`, keyword `struct` wajib ditulis
+saat membuat variabel.
+
+Contoh yang salah:
+
+```c
+struct Mahasiswa {
+    char nama[50];
+    float ipk;
+};
+
+Mahasiswa mhs;   // ERROR: tipe Mahasiswa tidak dikenal
+```
+
+Perbaikannya:
+
+```c
+struct Mahasiswa mhs;
+```
+
+atau gunakan `typedef` pada definisi struct.
+
+### 4. Tertukar Antara `.` dan `->`
+
+Contoh yang salah:
+
+```c
+Mahasiswa mhs;
+Mahasiswa *ptr = &mhs;
+
+mhs->ipk = 3.75;   // ERROR: mhs bukan pointer
+ptr.ipk = 3.75;    // ERROR: ptr adalah pointer
+```
+
+Perbaikannya:
+
+```c
+mhs.ipk = 3.75;    // variabel struct → gunakan .
+ptr->ipk = 3.75;   // pointer ke struct → gunakan ->
+```
+
+### 5. Membandingkan Struct dengan `==`
+
+Contoh yang salah:
+
+```c
+if (a == b) {
+    // ...
+}
+```
+
+Perbaikannya, bandingkan member satu per satu:
+
+```c
+if (a.x == b.x && a.y == b.y) {
+    // ...
+}
+```
+
+### 6. Lupa `&` Saat Input Member Bertipe Angka
+
+Contoh yang salah:
+
+```c
+scanf("%f", mhs.ipk);   // tanpa &
+```
+
+Perbaikannya:
+
+```c
+scanf("%f", &mhs.ipk);
+```
+
+Ingat bahwa member bertipe string (array of char) **tidak** memerlukan `&`.
+
+---
+
+## Practice
+
+Setelah memahami struct, cobalah membuat program untuk menyelesaikan
+permasalahan berikut.
+
+### Practice 1 — Titik dan Jarak
+
+Buatlah struct bernama `Titik` yang memiliki dua member bertipe `double`, yaitu
+`x` dan `y`.
+
+Kemudian buatlah dua function berikut:
+
+1. `hitungJarak()` yang menerima dua `Titik` dan mengembalikan jarak antara
+   kedua titik tersebut.
+2. `titikTengah()` yang menerima dua `Titik` dan mengembalikan sebuah `Titik`
+   yang berada tepat di tengah keduanya.
+
+Gunakan rumus berikut:
+
+```text
+Jarak       = √((x2 - x1)² + (y2 - y1)²)
+Titik Tengah = ((x1 + x2) / 2, (y1 + y2) / 2)
+```
+
+Uji program dengan titik `A(1, 2)` dan `B(4, 6)`.
+
+Hasil yang diharapkan:
+
+```text
+Jarak A(1.00, 2.00) ke B(4.00, 6.00) = 5.00
+Titik tengah = (2.50, 4.00)
+```
+
+**Petunjuk:**
+
+- Gunakan `typedef` agar penulisan tipe `Titik` lebih ringkas.
+- Gunakan function `sqrt()` dari library `math.h` untuk menghitung akar.
+- Jika menggunakan GCC di Linux, tambahkan `-lm` saat compile, misalnya
+  `gcc practice1.c -o practice1 -lm`.
+- Function `titikTengah()` memiliki return type `Titik`.
+
+### Practice 2 — Data Buku Perpustakaan
+
+Buatlah struct bernama `Buku` dengan member berikut:
+
+| Member        | Tipe Data   |
+| ------------- | ----------- |
+| `judul`       | `char[100]` |
+| `penulis`     | `char[50]`  |
+| `tahunTerbit` | `int`       |
+| `stok`        | `int`       |
+
+Buatlah array berisi 3 buku dengan data berikut:
+
+```text
+Laskar Pelangi   | Andrea Hirata     | 2005 | stok 3
+Bumi Manusia     | Pramoedya A. Toer | 1980 | stok 0
+Negeri 5 Menara  | Ahmad Fuadi       | 2009 | stok 2
+```
+
+Kemudian buatlah program yang:
+
+1. Menampilkan seluruh data buku dalam bentuk tabel.
+2. Mencari dan menampilkan buku dengan tahun terbit **paling baru**.
+3. Memiliki function `pinjamBuku()` yang menerima **pointer** ke `Buku`. Jika
+   stok lebih dari 0, stok dikurangi 1 dan function mengembalikan `1`
+   (berhasil). Jika stok habis, function mengembalikan `0` (gagal).
+4. Mencoba meminjam buku "Laskar Pelangi" dan "Bumi Manusia".
+
+Hasil yang diharapkan:
+
+```text
+Judul                          Penulis              Tahun  Stok
+Laskar Pelangi                 Andrea Hirata        2005   3
+Bumi Manusia                   Pramoedya A. Toer    1980   0
+Negeri 5 Menara                Ahmad Fuadi          2009   2
+
+Buku terbaru: Negeri 5 Menara (2009)
+
+Meminjam "Laskar Pelangi": Berhasil
+Meminjam "Bumi Manusia": Gagal, stok habis
+Stok "Laskar Pelangi" sekarang: 2
+```
+
+**Petunjuk:**
+
+- Gunakan format `%-30s`, `%-20s`, dan `%-6d` agar tabel rapi.
+- Untuk mencetak tanda kutip ganda di dalam `printf()`, gunakan escape sequence
+  `\"`.
+- Kirim alamat buku ke `pinjamBuku()`, misalnya `pinjamBuku(&daftar[0])`.
+- Di dalam `pinjamBuku()`, gunakan arrow operator untuk mengakses `stok`.
+
+### Practice 3 — Peringkat IPK
+
+Buatlah struct `Mahasiswa` dengan member `nama` dan `ipk`, lalu buat array
+berisi 5 mahasiswa berikut:
+
+```text
+Budi 3.45
+Siti 3.90
+Andi 3.10
+Dewi 3.75
+Rina 3.60
+```
+
+Buatlah function `urutkanIpk()` yang mengurutkan array tersebut berdasarkan IPK
+dari yang **tertinggi** ke **terendah**, kemudian tampilkan hasilnya.
+
+Hasil yang diharapkan:
+
+```text
+Peringkat IPK:
+1. Siti   3.90
+2. Dewi   3.75
+3. Rina   3.60
+4. Budi   3.45
+5. Andi   3.10
+```
+
+**Petunjuk:**
+
+- Gunakan algoritma pengurutan sederhana seperti *bubble sort* dengan nested
+  loop.
+- Bandingkan `daftar[j].ipk` dengan `daftar[j + 1].ipk`.
+- Untuk menukar posisi dua mahasiswa, manfaatkan fakta bahwa struct dapat
+  disalin dengan `=`. Gunakan satu variabel sementara bertipe `Mahasiswa`
+  sehingga seluruh data (nama dan IPK) ikut tertukar bersamaan.
+
+---
+
+## Ringkasan
+
+Pada materi ini, kita telah mempelajari bahwa struct memungkinkan kita
+mengelompokkan beberapa data dengan tipe berbeda menjadi satu kesatuan.
+
+Konsep utama yang perlu diingat:
+
+```text
+struct
+→ Tipe data buatan untuk mengelompokkan beberapa member.
+
+Member
+→ Variabel yang berada di dalam struct.
+
+Dot Operator (.)
+→ Mengakses member melalui variabel struct. Contoh: mhs.ipk
+
+typedef
+→ Memberikan nama alias agar keyword struct tidak perlu ditulis berulang.
+
+Array of Struct
+→ Array yang setiap elemennya berupa struct. Contoh: daftar[i].nama
+
+Nested Struct
+→ Struct yang memiliki member berupa struct lain. Contoh: mhs.tanggalLahir.tahun
+
+Pointer to Struct
+→ Pointer yang menyimpan alamat sebuah variabel struct.
+
+Arrow Operator (->)
+→ Mengakses member melalui pointer. ptr->ipk sama dengan (*ptr).ipk
+
+Struct sebagai Parameter
+→ By value: function menerima salinan.
+→ By pointer: function dapat mengubah data asli.
+
+Padding
+→ Byte kosong tambahan yang membuat ukuran struct bisa lebih besar
+  dari jumlah ukuran member-nya.
+```
+
+Dengan struct, program menjadi lebih terorganisir karena data yang saling
+berkaitan disimpan bersama dalam satu tempat, sehingga lebih mudah dibaca,
+dikelola, dan dikembangkan.

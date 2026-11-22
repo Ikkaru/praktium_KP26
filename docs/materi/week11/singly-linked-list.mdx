@@ -1,0 +1,1928 @@
+---
+sidebar_position: 1
+description: "Pengenalan dan operasi dasar Singly Linked List dalam bahasa C"
+---
+
+# Singly Linked List
+
+Pada materi sebelumnya, kita telah mempelajari **pointer**, yaitu variabel
+khusus yang dapat menyimpan alamat memori dari variabel lain. Pointer juga
+dapat digunakan untuk mengakses dan mengubah data melalui alamat tersebut.
+
+Sekarang kita akan menggunakan konsep pointer untuk membangun sebuah
+struktur data yang disebut **Linked List**.
+
+Ketika menggunakan array, elemen-elemen disimpan secara berurutan di dalam
+memori dan jumlah elemennya ditentukan ketika array dibuat. Namun, bagaimana
+jika kita ingin menyimpan sekumpulan data yang jumlah elemennya dapat
+bertambah atau berkurang selama program berjalan?
+
+Salah satu struktur data yang dapat digunakan untuk kebutuhan tersebut
+adalah **Singly Linked List**.
+
+Pada pertemuan ini, kita akan fokus mempelajari Singly Linked List, mulai
+dari struktur node, pembuatan node secara dinamis, traversal, insertion,
+sampai deletion.
+
+---
+
+## Apa itu Linked List?
+
+**Linked List** adalah struktur data linear yang terdiri dari beberapa
+elemen bernama **node**. Setiap node menyimpan data dan sebuah pointer
+yang menghubungkannya dengan node lain.
+
+Berbeda dengan array, node pada linked list tidak harus tersimpan pada
+lokasi memori yang berurutan (*non-contiguous memory locations*).
+Hubungan antar-node dibentuk menggunakan pointer.
+
+Secara sederhana, setiap node memiliki dua bagian utama:
+
+1. **Data**, yaitu nilai atau informasi yang ingin disimpan.
+2. **Pointer**, yaitu alamat yang menghubungkan node tersebut dengan
+   node berikutnya.
+
+Kumpulan node yang saling terhubung tersebut membentuk sebuah linked list.
+
+### Apa itu Singly Linked List?
+
+**Singly Linked List (SLL)** adalah jenis linked list yang setiap node-nya
+memiliki satu pointer untuk menunjuk ke **node berikutnya**.
+
+Node terakhir tidak menunjuk ke node lain. Pointer `next` milik node
+terakhir berisi `NULL` untuk menandakan bahwa list telah berakhir.
+
+Perhatikan ilustrasi berikut:
+
+```text
+HEAD
+  |
+  v
++------+-------+     +------+-------+     +------+-------+
+|  10  | next  | --> |  20  | next  | --> |  30  | NULL  |
++------+-------+     +------+-------+     +------+-------+
+  Node 1               Node 2               Node 3
+```
+
+Pada ilustrasi tersebut:
+
+- Node pertama menyimpan data `10` dan menunjuk ke node kedua.
+- Node kedua menyimpan data `20` dan menunjuk ke node ketiga.
+- Node ketiga menyimpan data `30` dan `next` bernilai `NULL`.
+
+Dengan demikian, urutan data pada linked list adalah:
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+:::info
+Materi ini berfokus pada **Singly Linked List**. Bentuk linked list
+lainnya akan dibahas pada pertemuan yang berbeda.
+:::
+
+---
+
+## Struktur Singly Linked List
+
+Sebelum membuat linked list, kita perlu memahami beberapa bagian yang
+membentuk strukturnya, yaitu **Node**, **Head**, **Tail**, dan `NULL`.
+
+### Node
+
+**Node** adalah satu elemen di dalam linked list. Pada Singly Linked List,
+sebuah node memiliki bagian data dan pointer ke node berikutnya.
+
+Dalam bahasa C, kita dapat membuat node menggunakan `struct`.
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+
+Penjelasannya:
+
+- `struct Node` merupakan tipe struktur yang kita gunakan untuk
+  merepresentasikan satu node.
+- `int data` digunakan untuk menyimpan nilai pada node.
+- `struct Node *next` merupakan pointer yang menyimpan alamat node
+  berikutnya.
+
+Pada contoh ini, bagian `data` menggunakan tipe `int` agar lebih mudah
+ dipahami. Tipe data tersebut dapat disesuaikan dengan kebutuhan program.
+
+Perhatikan bahwa `next` bertipe `struct Node *`, bukan `int *`.
+Hal ini karena `next` harus menyimpan alamat dari node lain yang memiliki
+struktur `Node`.
+
+### Head Pointer
+
+**Head** adalah pointer yang menyimpan alamat node pertama pada linked list.
+
+Head digunakan sebagai titik awal untuk mengakses seluruh node.
+Jika kita kehilangan alamat yang disimpan oleh `head`, kita tidak lagi
+memiliki titik awal untuk menelusuri list tersebut.
+
+```text
+head
+ |
+ v
++------+-------+     +------+-------+     +------+-------+
+|  10  | next  | --> |  20  | next  | --> |  30  | NULL  |
++------+-------+     +------+-------+     +------+-------+
+```
+
+### Tail Pointer
+
+**Tail** merupakan pointer tambahan yang secara opsional dapat digunakan
+untuk menyimpan alamat node terakhir.
+
+Dengan adanya `tail`, program dapat langsung mengakses node terakhir
+tanpa harus menelusuri seluruh node dari `head`. Hal ini berguna ketika
+kita ingin menambahkan node di akhir list.
+
+```text
+head                                      tail
+ |                                         |
+ v                                         v
++------+-------+     +------+-------+     +------+-------+
+|  10  | next  | --> |  20  | next  | --> |  30  | NULL  |
++------+-------+     +------+-------+     +------+-------+
+```
+
+Tail bersifat opsional. Linked list tetap dapat dibuat dan digunakan
+hanya dengan `head`, tetapi beberapa operasi seperti penambahan di akhir
+akan membutuhkan traversal dari node pertama.
+
+### NULL Pointer
+
+`NULL` digunakan untuk menunjukkan bahwa sebuah pointer tidak menunjuk
+ke node atau objek yang valid.
+
+Pada Singly Linked List, `NULL` memiliki dua penggunaan penting:
+
+1. `head == NULL` menunjukkan bahwa linked list masih kosong.
+2. `next == NULL` pada node terakhir menunjukkan akhir dari linked list.
+
+Contoh linked list kosong:
+
+```c
+struct Node *head = NULL;
+```
+
+Ilustrasinya:
+
+```text
+head --> NULL
+```
+
+Belum ada node yang tersimpan di dalam list tersebut.
+
+---
+
+## Membuat Node Baru
+
+Setelah mengetahui struktur node, sekarang kita akan membuat node baru.
+
+Pada linked list, node biasanya dibuat secara dinamis menggunakan
+**Dynamic Memory Allocation**. Dalam bahasa C, kita dapat menggunakan
+fungsi `malloc()` dari library `stdlib.h` untuk meminta alokasi memori.
+
+Sintaks umum:
+
+```c
+struct Node *newNode = malloc(sizeof(struct Node));
+```
+
+Keterangan:
+
+- `malloc()` meminta sejumlah memori sesuai ukuran yang diberikan.
+- `sizeof(struct Node)` menentukan ukuran memori yang dibutuhkan satu node.
+- Hasil `malloc()` disimpan ke dalam pointer `newNode`.
+
+Jika alokasi berhasil, `newNode` akan menunjuk ke blok memori yang dapat
+kita gunakan untuk menyimpan sebuah node. Jika alokasi gagal, `malloc()`
+akan mengembalikan `NULL`.
+
+### Function untuk Membuat Node
+
+Agar proses pembuatan node dapat digunakan kembali, kita dapat membuat
+sebuah function bernama `createNode()`.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+
+    if (newNode == NULL) {
+        return NULL;
+    }
+
+    newNode->data = data;
+    newNode->next = NULL;
+
+    return newNode;
+}
+```
+
+Mari kita pahami bagian pentingnya.
+
+```c
+struct Node *newNode = malloc(sizeof(struct Node));
+```
+
+Baris tersebut meminta memori yang cukup untuk menyimpan satu buah
+`struct Node`.
+
+Selanjutnya, kita memeriksa apakah alokasi berhasil:
+
+```c
+if (newNode == NULL) {
+    return NULL;
+}
+```
+
+Pemeriksaan ini penting agar program tidak mencoba mengakses memori
+ketika alokasi gagal.
+
+Kemudian:
+
+```c
+newNode->data = data;
+newNode->next = NULL;
+```
+
+kita mengisi bagian data dengan nilai yang diterima oleh function,
+dan mengatur `next` menjadi `NULL` karena node baru belum terhubung
+dengan node lainnya.
+
+Terakhir:
+
+```c
+return newNode;
+```
+
+Function mengembalikan alamat node yang baru dibuat.
+
+:::info
+Operator `->` digunakan untuk mengakses anggota `struct` melalui sebuah
+pointer.
+
+Contoh:
+
+```c
+newNode->data = data;
+```
+
+Bentuk tersebut setara dengan:
+
+```c
+(*newNode).data = data;
+```
+
+Dalam praktik, operator `->` lebih sering digunakan karena lebih ringkas.
+:::
+
+### Contoh Membuat dan Menghubungkan Node
+
+Sekarang kita akan membuat tiga node, kemudian menghubungkannya menjadi
+sebuah Singly Linked List.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+
+    if (newNode == NULL) {
+        return NULL;
+    }
+
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+int main() {
+    struct Node *head = createNode(10);
+
+    if (head == NULL) {
+        return 1;
+    }
+
+    head->next = createNode(20);
+    if (head->next == NULL) {
+        free(head);
+        return 1;
+    }
+
+    head->next->next = createNode(30);
+    if (head->next->next == NULL) {
+        free(head->next);
+        free(head);
+        return 1;
+    }
+
+    printf("Node pertama : %d\n", head->data);
+    printf("Node kedua   : %d\n", head->next->data);
+    printf("Node ketiga  : %d\n", head->next->next->data);
+
+    free(head->next->next);
+    free(head->next);
+    free(head);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Node pertama : 10
+Node kedua   : 20
+Node ketiga  : 30
+```
+
+Pada program tersebut, kita membuat node pertama dan menyimpannya pada
+`head`. Kemudian node kedua dihubungkan melalui `head->next`, sedangkan
+node ketiga dihubungkan melalui `head->next->next`.
+
+Struktur akhirnya:
+
+```text
+head
+ |
+ v
++------+-------+     +------+-------+     +------+-------+
+|  10  | next  | --> |  20  | next  | --> |  30  | NULL  |
++------+-------+     +------+-------+     +------+-------+
+```
+
+Perhatikan bahwa setiap node dibuat secara terpisah menggunakan
+`malloc()`. Alamat memori node-node tersebut tidak harus berurutan.
+
+---
+
+## Traversing a Linked List
+
+**Traversal** adalah proses mengunjungi setiap node pada linked list
+secara berurutan, biasanya dimulai dari node pertama hingga node terakhir.
+
+Karena node pada Singly Linked List hanya menyimpan pointer ke node
+berikutnya, traversal dilakukan dengan mengikuti pointer `next`.
+
+Secara umum, prosesnya adalah:
+
+1. Mulai dari `head`.
+2. Baca atau proses data pada node saat ini.
+3. Pindah ke node berikutnya menggunakan `next`.
+4. Ulangi sampai pointer bernilai `NULL`.
+
+### Function untuk Menampilkan Linked List
+
+Kita dapat membuat function `printList()` untuk menampilkan seluruh
+nilai yang terdapat pada linked list.
+
+```c
+void printList(struct Node *head) {
+    struct Node *temp = head;
+
+    while (temp != NULL) {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
+    }
+
+    printf("NULL\n");
+}
+```
+
+Perhatikan bagian:
+
+```c
+struct Node *temp = head;
+```
+
+Kita membuat pointer sementara bernama `temp` yang dimulai dari node
+pertama. Kita menggunakan `temp` agar pointer `head` tetap menunjuk
+ke node pertama.
+
+Kemudian:
+
+```c
+while (temp != NULL) {
+```
+
+loop akan berjalan selama `temp` masih menunjuk ke sebuah node.
+
+Di dalam loop:
+
+```c
+printf("%d -> ", temp->data);
+temp = temp->next;
+```
+
+baris pertama menampilkan data node saat ini, sedangkan baris kedua
+memindahkan `temp` ke node berikutnya.
+
+Ketika sudah mencapai node terakhir, `temp->next` bernilai `NULL`.
+Setelah pointer berpindah ke nilai tersebut, loop berhenti.
+
+### Contoh Program Traversal
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+void printList(struct Node *head) {
+    struct Node *temp = head;
+
+    while (temp != NULL) {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
+    }
+
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = createNode(10);
+    if (head == NULL) {
+        return 1;
+    }
+
+    head->next = createNode(20);
+    if (head->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head->next->next = createNode(30);
+    if (head->next->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    printList(head);
+    freeList(head);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+:::info
+Traversal tidak mengubah hubungan antar-node. Pointer `temp` hanya
+berpindah untuk membaca node satu per satu, sedangkan `head` tetap
+menunjuk ke node pertama.
+:::
+
+---
+
+## Insertion pada Singly Linked List
+
+**Insertion** adalah operasi untuk menambahkan node baru ke dalam
+linked list.
+
+Pada Singly Linked List, node baru dapat ditambahkan pada beberapa posisi:
+
+- Di awal (*beginning*).
+- Di akhir (*end*).
+- Pada posisi tertentu (*specific position*).
+
+Saat melakukan insertion, kita tidak hanya membuat node baru. Kita juga
+harus mengatur pointer `next` agar urutan node tetap terhubung dengan benar.
+
+### Inserting at the Beginning
+
+Insertion di awal berarti menambahkan node baru sebelum node yang saat ini
+menjadi node pertama.
+
+Misalnya, list awal adalah:
+
+```text
+HEAD
+ |
+ v
+10 -> 20 -> 30 -> NULL
+```
+
+Kita ingin menambahkan nilai `5` di awal. Hasilnya:
+
+```text
+HEAD
+ |
+ v
+5 -> 10 -> 20 -> 30 -> NULL
+```
+
+Ada dua langkah utama:
+
+1. Atur `next` node baru agar menunjuk ke `head` lama.
+2. Pindahkan `head` agar menunjuk ke node baru.
+
+Function untuk melakukan insertion di awal:
+
+```c
+struct Node *insertAtBeginning(struct Node *head, int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->data = data;
+    newNode->next = head;
+
+    return newNode;
+}
+```
+
+Perhatikan baris:
+
+```c
+newNode->next = head;
+```
+
+Node baru akan menunjuk ke node yang sebelumnya merupakan node pertama.
+Kemudian function mengembalikan `newNode` sebagai `head` yang baru.
+
+Pemanggilan function harus menyimpan nilai kembalian tersebut:
+
+```c
+head = insertAtBeginning(head, 5);
+```
+
+Hal ini penting karena alamat node pertama telah berubah.
+
+### Contoh Program Insertion di Awal
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *insertAtBeginning(struct Node *head, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->next = head;
+    return newNode;
+}
+
+void printList(struct Node *head) {
+    while (head != NULL) {
+        printf("%d -> ", head->data);
+        head = head->next;
+    }
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = createNode(10);
+    if (head == NULL) {
+        return 1;
+    }
+
+    head = insertAtBeginning(head, 5);
+    printList(head);
+
+    freeList(head);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+5 -> 10 -> NULL
+```
+
+Insertion di awal tidak memerlukan traversal karena kita langsung
+menghubungkan node baru dengan `head` lama.
+
+---
+
+### Inserting at the End
+
+Insertion di akhir berarti menambahkan node baru setelah node terakhir.
+
+Misalnya, list awal:
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+Kita ingin menambahkan nilai `40` di akhir. Hasilnya:
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+```
+
+Jika hanya menggunakan `head`, kita perlu menelusuri list sampai
+menemukan node terakhir.
+
+Node terakhir dapat dikenali karena:
+
+```c
+current->next == NULL
+```
+
+Function untuk menambahkan node di akhir:
+
+```c
+struct Node *insertAtEnd(struct Node *head, int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->data = data;
+    newNode->next = NULL;
+
+    if (head == NULL) {
+        return newNode;
+    }
+
+    struct Node *current = head;
+
+    while (current->next != NULL) {
+        current = current->next;
+    }
+
+    current->next = newNode;
+    return head;
+}
+```
+
+Pada function tersebut, terdapat pemeriksaan:
+
+```c
+if (head == NULL) {
+    return newNode;
+}
+```
+
+Pemeriksaan ini menangani kondisi ketika linked list masih kosong.
+Jika belum ada node, node baru langsung menjadi `head`.
+
+Jika list sudah berisi node, kita melakukan traversal:
+
+```c
+while (current->next != NULL) {
+    current = current->next;
+}
+```
+
+Setelah `current` berada di node terakhir, kita menghubungkannya dengan
+node baru:
+
+```c
+current->next = newNode;
+```
+
+Karena `next` node baru sudah diatur menjadi `NULL`, node tersebut
+sekarang menjadi node terakhir.
+
+### Contoh Program Insertion di Akhir
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *insertAtEnd(struct Node *head, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    if (head == NULL) {
+        return newNode;
+    }
+
+    struct Node *current = head;
+    while (current->next != NULL) {
+        current = current->next;
+    }
+
+    current->next = newNode;
+    return head;
+}
+
+void printList(struct Node *head) {
+    while (head != NULL) {
+        printf("%d -> ", head->data);
+        head = head->next;
+    }
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = NULL;
+
+    head = insertAtEnd(head, 10);
+    head = insertAtEnd(head, 20);
+    head = insertAtEnd(head, 30);
+    head = insertAtEnd(head, 40);
+
+    printList(head);
+    freeList(head);
+
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+```
+
+### Insertion di Akhir Menggunakan Tail Pointer
+
+Pada cara sebelumnya, kita perlu melakukan traversal dari `head` hingga
+node terakhir setiap kali ingin menambahkan data.
+
+Jika list memiliki banyak node, proses tersebut membutuhkan waktu untuk
+menelusuri node-node yang sudah ada.
+
+Kita dapat mengoptimalkan proses tersebut dengan menyimpan pointer
+`tail` yang selalu menunjuk ke node terakhir.
+
+Jika `tail` sudah tersedia, kita dapat langsung menghubungkan node baru
+ke node terakhir tanpa melakukan traversal.
+
+Contoh function:
+
+```c
+struct Node *insertAtEndWithTail(struct Node *tail, int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+
+    if (newNode == NULL) {
+        return tail;
+    }
+
+    newNode->data = data;
+    newNode->next = NULL;
+
+    if (tail != NULL) {
+        tail->next = newNode;
+    }
+
+    return newNode;
+}
+```
+
+Function tersebut menerima `tail` saat ini, menghubungkan node baru
+setelahnya, kemudian mengembalikan alamat node baru sebagai `tail` terbaru.
+
+Contoh penggunaan ketika list sudah memiliki node pertama:
+
+```c
+struct Node *head = createNode(10);
+struct Node *tail = head;
+
+if (head != NULL) {
+    tail = insertAtEndWithTail(tail, 20);
+    tail = insertAtEndWithTail(tail, 30);
+}
+```
+
+Setelah proses tersebut:
+
+```text
+head                              tail
+ |                                  |
+ v                                  v
+10 -> 20 -> 30 -> NULL
+```
+
+Dengan mempertahankan `tail`, penambahan node di akhir dapat dilakukan
+dalam **O(1)** karena tidak perlu menelusuri seluruh list.
+
+:::warning
+Contoh `insertAtEndWithTail()` di atas mengasumsikan list sudah memiliki
+node pertama dan `tail` menunjuk ke node terakhir yang valid.
+
+Untuk list kosong, buat node pertama terlebih dahulu, lalu atur `head`
+dan `tail` agar menunjuk ke node tersebut.
+:::
+
+---
+
+### Inserting at a Specific Position
+
+Selain di awal dan akhir, kita juga dapat menyisipkan node pada posisi
+tertentu.
+
+Pada materi ini, posisi node dihitung mulai dari **1**.
+
+Misalnya, list awal:
+
+```text
+Posisi :  1       2       3
+         10  ->  20  ->  40  -> NULL
+```
+
+Kita ingin memasukkan nilai `30` pada posisi ke-3.
+
+Hasilnya:
+
+```text
+Posisi :  1       2       3       4
+         10  ->  20  ->  30  ->  40  -> NULL
+```
+
+Untuk menyisipkan node pada posisi tertentu, kita perlu menemukan node
+yang berada tepat sebelum posisi tujuan.
+
+Misalnya, untuk menyisipkan node pada posisi ke-3, kita perlu berhenti
+pada node posisi ke-2.
+
+Function berikut menangani posisi mulai dari `1` sampai satu posisi
+setelah node terakhir.
+
+```c
+struct Node *insertAtPosition(struct Node *head, int data, int position) {
+    if (position < 1) {
+        return head;
+    }
+
+    if (position == 1) {
+        return insertAtBeginning(head, data);
+    }
+
+    struct Node *current = head;
+
+    for (int i = 1; current != NULL && i < position - 1; i++) {
+        current = current->next;
+    }
+
+    if (current == NULL) {
+        return head;
+    }
+
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->data = data;
+    newNode->next = current->next;
+    current->next = newNode;
+
+    return head;
+}
+```
+
+Perhatikan dua baris berikut:
+
+```c
+newNode->next = current->next;
+current->next = newNode;
+```
+
+Urutan penghubungan pointer tersebut penting.
+
+1. `newNode->next = current->next` membuat node baru menunjuk ke node
+   yang sebelumnya berada setelah `current`.
+2. `current->next = newNode` membuat node sebelum posisi tujuan menunjuk
+   ke node baru.
+
+Ilustrasi sebelum insertion:
+
+```text
+10 -> 20 ------------> 40 -> NULL
+       current
+```
+
+Setelah node `30` disisipkan:
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+       current  newNode
+```
+
+:::info
+Function `insertAtPosition()` di atas menganggap posisi dimulai dari `1`.
+Jika posisi tidak valid atau melebihi posisi yang dapat disisipkan,
+list dikembalikan tanpa perubahan.
+:::
+
+---
+
+## Deletion pada Singly Linked List
+
+**Deletion** adalah operasi untuk menghapus sebuah node dari linked list.
+
+Ketika menghapus node, kita perlu memperbarui hubungan pointer agar node
+sebelum dan sesudahnya tetap terhubung.
+
+Selain memperbarui pointer, memori dari node yang dihapus juga harus
+dilepaskan menggunakan `free()` karena node sebelumnya dibuat secara
+dinamis dengan `malloc()`.
+
+Pada Singly Linked List, deletion dapat dilakukan:
+
+- Dari awal (*beginning*).
+- Dari akhir (*end*).
+- Dari posisi tertentu (*specific position*).
+
+### Deletion at the Beginning
+
+Deletion di awal berarti menghapus node pertama pada linked list.
+
+Misalnya, list awal:
+
+```text
+HEAD
+ |
+ v
+10 -> 20 -> 30 -> NULL
+```
+
+Jika node pertama dihapus, hasilnya menjadi:
+
+```text
+HEAD
+ |
+ v
+20 -> 30 -> NULL
+```
+
+Langkah-langkahnya:
+
+1. Simpan alamat node pertama ke pointer sementara.
+2. Pindahkan `head` ke node berikutnya.
+3. Lepaskan memori node lama menggunakan `free()`.
+
+Function:
+
+```c
+struct Node *deleteFirstNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+
+    struct Node *temp = head;
+    head = head->next;
+
+    free(temp);
+    return head;
+}
+```
+
+Bagian pentingnya adalah:
+
+```c
+head = head->next;
+```
+
+Baris tersebut memindahkan `head` ke node kedua.
+
+Setelah itu:
+
+```c
+free(temp);
+```
+
+melepaskan memori node pertama yang sudah tidak digunakan.
+
+Karena function mengembalikan `head` yang baru, pemanggilannya perlu
+ditulis:
+
+```c
+head = deleteFirstNode(head);
+```
+
+### Contoh Program Deletion di Awal
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *deleteFirstNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+
+    struct Node *temp = head;
+    head = head->next;
+    free(temp);
+
+    return head;
+}
+
+void printList(struct Node *head) {
+    while (head != NULL) {
+        printf("%d -> ", head->data);
+        head = head->next;
+    }
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = createNode(10);
+    if (head == NULL) {
+        return 1;
+    }
+
+    head->next = createNode(20);
+    if (head->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head->next->next = createNode(30);
+    if (head->next->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head = deleteFirstNode(head);
+    printList(head);
+
+    freeList(head);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+20 -> 30 -> NULL
+```
+
+---
+
+### Deletion at the End
+
+Deletion di akhir berarti menghapus node terakhir pada linked list.
+
+Misalnya, list awal:
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+Setelah node terakhir dihapus:
+
+```text
+10 -> 20 -> NULL
+```
+
+Untuk menghapus node terakhir, kita perlu menemukan dua node:
+
+- Node terakhir yang akan dihapus.
+- Node sebelum node terakhir, agar `next`-nya dapat diubah menjadi `NULL`.
+
+Function:
+
+```c
+struct Node *deleteLastNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+
+    if (head->next == NULL) {
+        free(head);
+        return NULL;
+    }
+
+    struct Node *current = head;
+    struct Node *previous = NULL;
+
+    while (current->next != NULL) {
+        previous = current;
+        current = current->next;
+    }
+
+    previous->next = NULL;
+    free(current);
+
+    return head;
+}
+```
+
+Pada proses traversal:
+
+```c
+while (current->next != NULL) {
+    previous = current;
+    current = current->next;
+}
+```
+
+`current` akan bergerak sampai node terakhir, sedangkan `previous`
+menyimpan node yang berada tepat sebelumnya.
+
+Setelah node terakhir ditemukan:
+
+```c
+previous->next = NULL;
+free(current);
+```
+
+Kita memutus hubungan dari node sebelumnya, kemudian melepaskan memori
+node terakhir.
+
+Function ini juga memiliki pemeriksaan khusus:
+
+```c
+if (head->next == NULL) {
+    free(head);
+    return NULL;
+}
+```
+
+Pemeriksaan tersebut menangani kondisi ketika linked list hanya memiliki
+satu node. Jika satu-satunya node dihapus, list menjadi kosong.
+
+### Contoh Program Deletion di Akhir
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *deleteLastNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+
+    if (head->next == NULL) {
+        free(head);
+        return NULL;
+    }
+
+    struct Node *current = head;
+    struct Node *previous = NULL;
+
+    while (current->next != NULL) {
+        previous = current;
+        current = current->next;
+    }
+
+    previous->next = NULL;
+    free(current);
+    return head;
+}
+
+void printList(struct Node *head) {
+    while (head != NULL) {
+        printf("%d -> ", head->data);
+        head = head->next;
+    }
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = createNode(10);
+    if (head == NULL) {
+        return 1;
+    }
+
+    head->next = createNode(20);
+    if (head->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head->next->next = createNode(30);
+    if (head->next->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head = deleteLastNode(head);
+    printList(head);
+
+    freeList(head);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+10 -> 20 -> NULL
+```
+
+---
+
+### Deletion at a Specific Position
+
+Kita juga dapat menghapus node pada posisi tertentu.
+
+Sama seperti insertion, posisi pada materi ini dihitung mulai dari `1`.
+
+Misalnya, list awal:
+
+```text
+Posisi :  1       2       3       4
+         10  ->  20  ->  30  ->  40  -> NULL
+```
+
+Jika kita ingin menghapus node pada posisi ke-3, hasilnya:
+
+```text
+Posisi :  1       2       3
+         10  ->  20  ->  40  -> NULL
+```
+
+Untuk menghapus node di posisi tertentu, kita perlu menemukan node yang
+berada tepat sebelum node yang akan dihapus.
+
+Function:
+
+```c
+struct Node *deleteAtPosition(struct Node *head, int position) {
+    if (head == NULL || position < 1) {
+        return head;
+    }
+
+    if (position == 1) {
+        return deleteFirstNode(head);
+    }
+
+    struct Node *current = head;
+
+    for (int i = 1; current != NULL && i < position - 1; i++) {
+        current = current->next;
+    }
+
+    if (current == NULL || current->next == NULL) {
+        return head;
+    }
+
+    struct Node *nodeToDelete = current->next;
+    current->next = nodeToDelete->next;
+
+    free(nodeToDelete);
+    return head;
+}
+```
+
+Mari kita perhatikan bagian berikut:
+
+```c
+struct Node *nodeToDelete = current->next;
+current->next = nodeToDelete->next;
+```
+
+Pertama, kita menyimpan alamat node yang akan dihapus.
+Kemudian, node sebelum target dihubungkan langsung ke node setelah target.
+
+Setelah hubungan pointer diperbarui, memori node yang dihapus dilepaskan:
+
+```c
+free(nodeToDelete);
+```
+
+### Contoh Program Deletion pada Posisi Tertentu
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *deleteFirstNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+    struct Node *temp = head;
+    head = head->next;
+    free(temp);
+    return head;
+}
+
+struct Node *deleteAtPosition(struct Node *head, int position) {
+    if (head == NULL || position < 1) {
+        return head;
+    }
+
+    if (position == 1) {
+        return deleteFirstNode(head);
+    }
+
+    struct Node *current = head;
+    for (int i = 1; current != NULL && i < position - 1; i++) {
+        current = current->next;
+    }
+
+    if (current == NULL || current->next == NULL) {
+        return head;
+    }
+
+    struct Node *nodeToDelete = current->next;
+    current->next = nodeToDelete->next;
+    free(nodeToDelete);
+
+    return head;
+}
+
+void printList(struct Node *head) {
+    while (head != NULL) {
+        printf("%d -> ", head->data);
+        head = head->next;
+    }
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = createNode(10);
+    if (head == NULL) {
+        return 1;
+    }
+
+    head->next = createNode(20);
+    if (head->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head->next->next = createNode(30);
+    if (head->next->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head->next->next->next = createNode(40);
+    if (head->next->next->next == NULL) {
+        freeList(head);
+        return 1;
+    }
+
+    head = deleteAtPosition(head, 3);
+    printList(head);
+
+    freeList(head);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+10 -> 20 -> 40 -> NULL
+```
+
+:::warning
+Sebelum mengakses `current->next`, pastikan `current` tidak bernilai
+`NULL` dan node yang akan dihapus memang tersedia.
+
+Mengakses pointer yang tidak valid dapat menyebabkan program mengalami
+error atau perilaku yang tidak terdefinisi.
+:::
+
+---
+
+## Searching dan Updating pada Linked List
+
+Selain menambahkan dan menghapus node, linked list juga dapat digunakan
+untuk mencari maupun memperbarui data yang tersimpan.
+
+Kedua operasi ini dilakukan dengan menelusuri node dari `head` sampai
+data yang dicari ditemukan atau sampai akhir list.
+
+### Searching
+
+**Searching** adalah proses mencari apakah suatu nilai terdapat di dalam
+linked list.
+
+Contoh, kita memiliki list:
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+```
+
+Jika kita mencari nilai `30`, program akan memeriksa data dari node pertama
+secara berurutan sampai menemukan nilai tersebut.
+
+Contoh function:
+
+```c
+int searchValue(struct Node *head, int target) {
+    int position = 1;
+    struct Node *current = head;
+
+    while (current != NULL) {
+        if (current->data == target) {
+            return position;
+        }
+
+        current = current->next;
+        position++;
+    }
+
+    return -1;
+}
+```
+
+Function mengembalikan posisi data jika ditemukan. Jika data tidak ada,
+function mengembalikan `-1`.
+
+Contoh pemanggilan:
+
+```c
+int position = searchValue(head, 30);
+
+if (position != -1) {
+    printf("Data ditemukan pada posisi %d\n", position);
+} else {
+    printf("Data tidak ditemukan\n");
+}
+```
+
+### Updating
+
+**Updating** adalah proses mengubah data yang tersimpan pada sebuah node.
+
+Misalnya, kita ingin mengubah data pada posisi ke-2 dari `20` menjadi `25`.
+
+Sebelum:
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+Sesudah:
+
+```text
+10 -> 25 -> 30 -> NULL
+```
+
+Contoh function untuk memperbarui data berdasarkan posisi:
+
+```c
+int updateAtPosition(struct Node *head, int position, int newData) {
+    if (position < 1) {
+        return 0;
+    }
+
+    struct Node *current = head;
+
+    for (int i = 1; current != NULL && i < position; i++) {
+        current = current->next;
+    }
+
+    if (current == NULL) {
+        return 0;
+    }
+
+    current->data = newData;
+    return 1;
+}
+```
+
+Function mengembalikan `1` jika data berhasil diperbarui dan `0` jika
+posisi tidak ditemukan.
+
+:::info
+Searching dan updating tercantum sebagai operasi pada linked list di
+slide. Contoh function di atas merupakan pengembangan sederhana agar
+kalian dapat melihat bagaimana kedua operasi tersebut dilakukan melalui
+traversal.
+:::
+
+---
+
+## Mengelola Memori Linked List
+
+Setiap node pada contoh kita dibuat menggunakan `malloc()`. Artinya,
+memori yang digunakan perlu dilepaskan kembali ketika node sudah tidak
+dibutuhkan.
+
+Untuk melepaskan memori, bahasa C menyediakan function:
+
+```c
+free(pointer);
+```
+
+Jika sebuah node dihapus dari tengah atau akhir list, kita perlu memanggil
+`free()` pada node tersebut setelah pointer lain dihubungkan kembali.
+
+Jika seluruh linked list sudah tidak digunakan, kita juga dapat
+melepaskan semua node satu per satu.
+
+Contoh function untuk menghapus seluruh node:
+
+```c
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+```
+
+Mengapa `head` dipindahkan terlebih dahulu?
+
+Karena setelah:
+
+```c
+free(temp);
+```
+
+memori node yang ditunjuk oleh `temp` sudah dilepaskan. Kita tidak boleh
+lagi mengakses isi node tersebut.
+
+Oleh karena itu, alamat node berikutnya disimpan melalui:
+
+```c
+head = head->next;
+```
+
+sebelum node lama dilepaskan.
+
+---
+
+## Common Mistakes pada Singly Linked List
+
+Saat bekerja dengan linked list, kesalahan sering terjadi ketika
+mengatur pointer atau mengelola memori. Berikut beberapa hal yang perlu
+diperhatikan.
+
+### 1. Tidak Menginisialisasi Pointer `next`
+
+Setiap node baru perlu memiliki nilai awal pada pointer `next`.
+Jika node baru belum terhubung dengan node lain, atur `next` menjadi
+`NULL`.
+
+```c
+newNode->next = NULL;
+```
+
+Jangan membiarkan pointer `next` berisi nilai yang tidak diketahui.
+
+### 2. Tidak Memeriksa Hasil `malloc()`
+
+Alokasi memori dapat gagal. Karena itu, periksa hasil `malloc()` sebelum
+mengakses anggota node.
+
+```c
+struct Node *newNode = malloc(sizeof(struct Node));
+
+if (newNode == NULL) {
+    return NULL;
+}
+```
+
+### 3. Kehilangan Head Pointer
+
+`head` adalah titik awal untuk mengakses linked list. Jangan mengubah
+`head` untuk traversal jika alamat awalnya masih dibutuhkan.
+
+Gunakan pointer sementara:
+
+```c
+struct Node *temp = head;
+```
+
+Jika insertion atau deletion di awal mengubah node pertama, simpan nilai
+kembalian function ke `head`:
+
+```c
+head = insertAtBeginning(head, 5);
+```
+
+### 4. Tidak Memperbarui Hubungan Pointer
+
+Saat insertion atau deletion, pointer `next` harus diperbarui dengan
+urutan yang benar. Jika hubungan tersebut salah, node dapat terlepas
+dari list atau list tidak lagi dapat ditelusuri dengan benar.
+
+### 5. Mengakses Node yang Tidak Ada
+
+Sebelum mengakses:
+
+```c
+current->next
+```
+
+pastikan `current` bukan `NULL`.
+
+Hal ini penting ketika list kosong, ketika posisi yang diminta tidak
+tersedia, atau ketika traversal sudah mencapai akhir list.
+
+### 6. Lupa Melepaskan Memori
+
+Node yang dibuat dengan `malloc()` perlu dilepaskan menggunakan `free()`
+ketika sudah tidak digunakan.
+
+Jika memori yang tidak diperlukan terus dibiarkan, program dapat mengalami
+**memory leak**.
+
+---
+
+## Best Practices
+
+Agar implementasi Singly Linked List lebih aman dan mudah dipahami,
+perhatikan beberapa kebiasaan berikut:
+
+- Inisialisasikan `head` dengan `NULL` ketika membuat list kosong.
+- Atur `next` pada node baru menjadi `NULL` sebelum menghubungkannya.
+- Periksa hasil `malloc()` sebelum menggunakan node.
+- Gunakan pointer sementara seperti `current` atau `temp` ketika
+  melakukan traversal.
+- Tangani kondisi list kosong dan list yang hanya memiliki satu node.
+- Perbarui pointer sebelum memanggil `free()` pada node yang dihapus.
+- Lepaskan seluruh memori node ketika linked list sudah tidak digunakan.
+
+---
+
+## Practice
+
+Setelah memahami struktur dan operasi dasar Singly Linked List, sekarang
+saatnya mencoba mengimplementasikannya sendiri.
+
+Pada latihan berikut, gunakan struktur node:
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+
+Kalian dapat menggunakan function `createNode()` dan `printList()` sebagai
+fondasi untuk menyelesaikan latihan.
+
+### Practice 1 — Membuat dan Menampilkan Linked List
+
+Buatlah sebuah program yang membuat tiga node dengan nilai:
+
+```text
+10, 20, 30
+```
+
+Hubungkan ketiga node tersebut menggunakan pointer `next`, kemudian
+lakukan traversal untuk menampilkan seluruh data.
+
+Output yang diharapkan:
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+### Practice 2 — Insertion di Awal dan Akhir
+
+Buat sebuah linked list yang berisi:
+
+```text
+10 -> 20 -> 30 -> NULL
+```
+
+Kemudian lakukan dua operasi berikut:
+
+1. Tambahkan nilai `5` pada awal linked list.
+2. Tambahkan nilai `40` pada akhir linked list.
+
+Output akhir yang diharapkan:
+
+```text
+5 -> 10 -> 20 -> 30 -> 40 -> NULL
+```
+
+### Practice 3 — Insertion pada Posisi Tertentu
+
+Buat linked list dengan data:
+
+```text
+10 -> 20 -> 40 -> NULL
+```
+
+Tambahkan nilai `30` pada posisi ke-3.
+
+Output yang diharapkan:
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+```
+
+Ingat bahwa posisi pada latihan ini dimulai dari `1`.
+
+### Practice 4 — Deletion pada Posisi Tertentu
+
+Buat linked list dengan data:
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+```
+
+Hapus node pada posisi ke-2, kemudian tampilkan kembali linked list.
+
+Output yang diharapkan:
+
+```text
+10 -> 30 -> 40 -> NULL
+```
+
+Pastikan memori node yang dihapus dilepaskan menggunakan `free()`.
+
+### Practice 5 — Searching dan Updating
+
+Buat linked list dengan data:
+
+```text
+10 -> 20 -> 30 -> 40 -> NULL
+```
+
+Kemudian:
+
+1. Cari nilai `30` pada linked list.
+2. Jika ditemukan, ubah nilainya menjadi `35`.
+3. Tampilkan kembali seluruh isi linked list.
+
+Output akhir yang diharapkan:
+
+```text
+10 -> 20 -> 35 -> 40 -> NULL
+```
+
+---
+
+## Ringkasan
+
+**Singly Linked List** adalah struktur data linear yang terdiri dari
+node-node yang saling terhubung melalui pointer `next`.
+
+Setiap node memiliki data dan pointer ke node berikutnya. Node pertama
+diakses melalui `head`, sedangkan node terakhir memiliki `next` bernilai
+`NULL`.
+
+Operasi dasar yang dapat dilakukan pada Singly Linked List meliputi:
+
+```text
+Traversal  → mengunjungi setiap node
+Insertion  → menambahkan node baru
+Deletion   → menghapus node
+Searching  → mencari data
+Updating   → memperbarui data
+```
+
+Node dapat dibuat secara dinamis menggunakan `malloc()`, sedangkan
+memori yang tidak lagi digunakan perlu dilepaskan menggunakan `free()`.
+
+Dengan memahami Singly Linked List, kalian telah mempelajari bagaimana
+pointer dapat digunakan untuk membangun struktur data yang lebih dinamis
+daripada sekadar menyimpan elemen dalam array.

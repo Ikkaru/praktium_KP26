@@ -1,0 +1,1285 @@
+---
+sidebar_position: 1
+description: "Pengenalan dan operasi dasar Doubly Linked List dan Circular Linked List dalam bahasa C"
+---
+
+# Doubly dan Circular Linked List
+
+Pada materi sebelumnya, kita telah mempelajari **Singly Linked List**, yaitu
+linked list yang setiap node-nya hanya memiliki satu pointer `next` ke node
+berikutnya.
+
+Singly Linked List memiliki dua keterbatasan:
+
+1. Traversal hanya bisa dilakukan **satu arah**, dari depan ke belakang.
+2. Untuk menghapus sebuah node, kita perlu mengetahui **node sebelumnya**,
+   sehingga sering kali harus menelusuri list dari `head`.
+
+Pada pertemuan ini, kita akan mempelajari dua bentuk linked list lain yang
+mengatasi keterbatasan tersebut dengan cara berbeda:
+
+- **Doubly Linked List**: setiap node memiliki pointer ke node berikutnya
+  **dan** ke node sebelumnya.
+- **Circular Linked List**: node terakhir terhubung kembali ke node pertama
+  sehingga list membentuk **lingkaran**.
+
+:::info
+Materi ini menggunakan konsep yang sudah dipelajari pada Singly Linked List,
+seperti `struct Node`, `malloc()`, `free()`, operator `->`, dan traversal.
+Pastikan kalian sudah memahami materi tersebut terlebih dahulu.
+:::
+
+---
+
+## Doubly Linked List
+
+### Apa itu Doubly Linked List?
+
+**Doubly Linked List (DLL)** adalah linked list yang setiap node-nya memiliki
+**dua pointer**:
+
+- `prev`, yang menunjuk ke node **sebelumnya**.
+- `next`, yang menunjuk ke node **berikutnya**.
+
+Perhatikan ilustrasi berikut:
+
+```text
+          +------+------+------+     +------+------+------+     +------+------+------+
+NULL <--- | prev |  10  | next | <-> | prev |  20  | next | <-> | prev |  30  | next | ---> NULL
+          +------+------+------+     +------+------+------+     +------+------+------+
+              ^
+             head
+```
+
+Pada ilustrasi tersebut:
+
+- `prev` milik node pertama bernilai `NULL`, karena tidak ada node sebelumnya.
+- `next` milik node terakhir bernilai `NULL`, karena tidak ada node sesudahnya.
+- Setiap node di tengah terhubung ke dua arah, sehingga list dapat ditelusuri
+  **maju** maupun **mundur**.
+
+### Struktur Node
+
+Dibandingkan Singly Linked List, kita hanya perlu menambahkan satu member,
+yaitu pointer `prev`.
+
+```c
+struct Node {
+    int data;
+    struct Node *prev;
+    struct Node *next;
+};
+```
+
+Function untuk membuat node baru juga hampir sama. Perbedaannya, kedua
+pointer diatur menjadi `NULL`.
+
+```c
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+
+    newNode->data = data;
+    newNode->prev = NULL;
+    newNode->next = NULL;
+    return newNode;
+}
+```
+
+:::warning
+Karena setiap node memiliki dua pointer, **setiap operasi insertion dan
+deletion harus memperbarui `prev` dan `next`**. Jika salah satunya lupa
+diperbarui, traversal maju mungkin tetap benar, tetapi traversal mundur
+akan salah.
+:::
+
+---
+
+### Traversal Maju dan Mundur
+
+Traversal maju sama persis seperti pada Singly Linked List, yaitu dengan
+mengikuti pointer `next`.
+
+```c
+void printForward(struct Node *head) {
+    struct Node *temp = head;
+
+    while (temp != NULL) {
+        printf("%d <-> ", temp->data);
+        temp = temp->next;
+    }
+    printf("NULL\n");
+}
+```
+
+Untuk traversal mundur, kita pergi dulu ke node terakhir, lalu bergerak ke
+belakang dengan mengikuti pointer `prev`.
+
+```c
+void printBackward(struct Node *head) {
+    if (head == NULL) {
+        printf("NULL\n");
+        return;
+    }
+
+    struct Node *temp = head;
+    while (temp->next != NULL) {
+        temp = temp->next;          // 1. pergi ke node terakhir
+    }
+
+    while (temp != NULL) {
+        printf("%d <-> ", temp->data);
+        temp = temp->prev;          // 2. bergerak mundur
+    }
+    printf("NULL\n");
+}
+```
+
+Jika list berisi `10`, `20`, `30`, hasil kedua function tersebut adalah:
+
+```text
+printForward  : 10 <-> 20 <-> 30 <-> NULL
+printBackward : 30 <-> 20 <-> 10 <-> NULL
+```
+
+:::info
+Jika program menyimpan pointer `tail` ke node terakhir, traversal mundur
+dapat langsung dimulai dari `tail` tanpa perlu menelusuri list terlebih
+dahulu.
+:::
+
+---
+
+### Insertion pada Doubly Linked List
+
+#### Inserting at the Beginning
+
+Langkah-langkahnya:
+
+1. `next` milik node baru menunjuk ke `head` lama.
+2. Jika list tidak kosong, `prev` milik `head` lama menunjuk ke node baru.
+3. Node baru menjadi `head`.
+
+```c
+struct Node *insertAtBeginning(struct Node *head, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->next = head;
+    if (head != NULL) {
+        head->prev = newNode;
+    }
+    return newNode;
+}
+```
+
+Pemeriksaan `if (head != NULL)` diperlukan karena pada list kosong tidak ada
+`head` lama yang `prev`-nya perlu diubah.
+
+#### Inserting at the End
+
+Kita menelusuri list sampai node terakhir, lalu menghubungkan node baru
+**dua arah**.
+
+```c
+struct Node *insertAtEnd(struct Node *head, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    if (head == NULL) {
+        return newNode;
+    }
+
+    struct Node *current = head;
+    while (current->next != NULL) {
+        current = current->next;
+    }
+
+    current->next = newNode;    // node terakhir lama -> node baru
+    newNode->prev = current;    // node baru -> node terakhir lama
+    return head;
+}
+```
+
+#### Inserting at a Specific Position
+
+Sama seperti materi sebelumnya, posisi dihitung mulai dari **1**. Kita mencari
+node yang berada tepat **sebelum** posisi tujuan (`current`), lalu menyisipkan
+node baru di antara `current` dan node sesudahnya.
+
+Misalnya, kita ingin menyisipkan `30` di antara `20` dan `40`:
+
+```text
+Sebelum:   20 <----------------> 40
+           current
+
+Sesudah:   20 <-> 30 <-> 40
+           current  newNode
+```
+
+Ada **empat pointer** yang harus diatur:
+
+```c
+struct Node *insertAtPosition(struct Node *head, int data, int position) {
+    if (position < 1) {
+        return head;
+    }
+    if (position == 1) {
+        return insertAtBeginning(head, data);
+    }
+
+    struct Node *current = head;
+    for (int i = 1; current != NULL && i < position - 1; i++) {
+        current = current->next;
+    }
+    if (current == NULL) {
+        return head;
+    }
+
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->next = current->next;          // 1. node baru -> node sesudahnya
+    newNode->prev = current;                // 2. node baru -> current
+    if (current->next != NULL) {
+        current->next->prev = newNode;      // 3. node sesudahnya -> node baru
+    }
+    current->next = newNode;                // 4. current -> node baru
+
+    return head;
+}
+```
+
+:::warning
+Perhatikan urutannya. Langkah 4 (`current->next = newNode`) harus dilakukan
+**paling akhir**. Jika dilakukan lebih dulu, alamat node sesudah `current`
+akan hilang sebelum sempat disimpan ke `newNode->next`.
+
+Pemeriksaan `if (current->next != NULL)` diperlukan ketika node baru
+disisipkan di posisi paling akhir, karena tidak ada node sesudahnya.
+:::
+
+---
+
+### Deletion pada Doubly Linked List
+
+Inilah salah satu keunggulan utama Doubly Linked List. Karena setiap node
+mengetahui node sebelumnya melalui `prev`, kita **tidak perlu lagi pointer
+`previous` tambahan** saat menghapus node.
+
+#### Deletion at the Beginning
+
+```c
+struct Node *deleteFirstNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+
+    struct Node *temp = head;
+    head = head->next;
+    if (head != NULL) {
+        head->prev = NULL;      // head baru tidak punya node sebelumnya
+    }
+
+    free(temp);
+    return head;
+}
+```
+
+#### Deletion at the End
+
+Bandingkan dengan Singly Linked List yang membutuhkan pointer `previous`
+saat traversal. Di sini, node sebelum node terakhir cukup diakses melalui
+`current->prev`.
+
+```c
+struct Node *deleteLastNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+    if (head->next == NULL) {
+        free(head);
+        return NULL;
+    }
+
+    struct Node *current = head;
+    while (current->next != NULL) {
+        current = current->next;
+    }
+
+    current->prev->next = NULL;
+    free(current);
+    return head;
+}
+```
+
+#### Deletion at a Specific Position
+
+Kali ini kita berhenti **tepat di node yang akan dihapus**, bukan di node
+sebelumnya. Lalu node sebelum dan sesudahnya dihubungkan secara langsung.
+
+```text
+Sebelum:   10 <-> 20 <-> 30 <-> 40
+                         current
+
+Sesudah:   10 <-> 20 <-> 40
+```
+
+```c
+struct Node *deleteAtPosition(struct Node *head, int position) {
+    if (head == NULL || position < 1) {
+        return head;
+    }
+
+    struct Node *current = head;
+    for (int i = 1; current != NULL && i < position; i++) {
+        current = current->next;
+    }
+    if (current == NULL) {
+        return head;
+    }
+
+    if (current->prev != NULL) {
+        current->prev->next = current->next;    // node sebelumnya melompati current
+    } else {
+        head = current->next;                   // current adalah node pertama
+    }
+
+    if (current->next != NULL) {
+        current->next->prev = current->prev;    // node sesudahnya melompati current
+    }
+
+    free(current);
+    return head;
+}
+```
+
+Function ini menangani semua kasus sekaligus:
+
+- Jika `current` adalah node pertama (`prev == NULL`), `head` dipindahkan.
+- Jika `current` adalah node terakhir (`next == NULL`), tidak ada `prev` yang
+  perlu diubah di node sesudahnya.
+- Jika `current` berada di tengah, kedua tetangganya dihubungkan langsung.
+
+---
+
+### Contoh Program Lengkap Doubly Linked List
+
+Program berikut menggabungkan seluruh operasi di atas.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *prev;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->prev = NULL;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *insertAtBeginning(struct Node *head, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->next = head;
+    if (head != NULL) {
+        head->prev = newNode;
+    }
+    return newNode;
+}
+
+struct Node *insertAtEnd(struct Node *head, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    if (head == NULL) {
+        return newNode;
+    }
+
+    struct Node *current = head;
+    while (current->next != NULL) {
+        current = current->next;
+    }
+
+    current->next = newNode;
+    newNode->prev = current;
+    return head;
+}
+
+struct Node *insertAtPosition(struct Node *head, int data, int position) {
+    if (position < 1) {
+        return head;
+    }
+    if (position == 1) {
+        return insertAtBeginning(head, data);
+    }
+
+    struct Node *current = head;
+    for (int i = 1; current != NULL && i < position - 1; i++) {
+        current = current->next;
+    }
+    if (current == NULL) {
+        return head;
+    }
+
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return head;
+    }
+
+    newNode->next = current->next;
+    newNode->prev = current;
+    if (current->next != NULL) {
+        current->next->prev = newNode;
+    }
+    current->next = newNode;
+
+    return head;
+}
+
+struct Node *deleteFirstNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+
+    struct Node *temp = head;
+    head = head->next;
+    if (head != NULL) {
+        head->prev = NULL;
+    }
+
+    free(temp);
+    return head;
+}
+
+struct Node *deleteLastNode(struct Node *head) {
+    if (head == NULL) {
+        return NULL;
+    }
+    if (head->next == NULL) {
+        free(head);
+        return NULL;
+    }
+
+    struct Node *current = head;
+    while (current->next != NULL) {
+        current = current->next;
+    }
+
+    current->prev->next = NULL;
+    free(current);
+    return head;
+}
+
+struct Node *deleteAtPosition(struct Node *head, int position) {
+    if (head == NULL || position < 1) {
+        return head;
+    }
+
+    struct Node *current = head;
+    for (int i = 1; current != NULL && i < position; i++) {
+        current = current->next;
+    }
+    if (current == NULL) {
+        return head;
+    }
+
+    if (current->prev != NULL) {
+        current->prev->next = current->next;
+    } else {
+        head = current->next;
+    }
+
+    if (current->next != NULL) {
+        current->next->prev = current->prev;
+    }
+
+    free(current);
+    return head;
+}
+
+void printForward(struct Node *head) {
+    struct Node *temp = head;
+    while (temp != NULL) {
+        printf("%d <-> ", temp->data);
+        temp = temp->next;
+    }
+    printf("NULL\n");
+}
+
+void printBackward(struct Node *head) {
+    if (head == NULL) {
+        printf("NULL\n");
+        return;
+    }
+
+    struct Node *temp = head;
+    while (temp->next != NULL) {
+        temp = temp->next;
+    }
+
+    while (temp != NULL) {
+        printf("%d <-> ", temp->data);
+        temp = temp->prev;
+    }
+    printf("NULL\n");
+}
+
+void freeList(struct Node *head) {
+    while (head != NULL) {
+        struct Node *temp = head;
+        head = head->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *head = NULL;
+
+    head = insertAtEnd(head, 10);
+    head = insertAtEnd(head, 20);
+    head = insertAtEnd(head, 40);
+    printf("Awal                 : ");
+    printForward(head);
+
+    head = insertAtBeginning(head, 5);
+    printf("Insert 5 di awal     : ");
+    printForward(head);
+
+    head = insertAtPosition(head, 30, 4);
+    printf("Insert 30 di posisi 4: ");
+    printForward(head);
+
+    printf("Traversal mundur     : ");
+    printBackward(head);
+
+    head = deleteFirstNode(head);
+    printf("Hapus node pertama   : ");
+    printForward(head);
+
+    head = deleteLastNode(head);
+    printf("Hapus node terakhir  : ");
+    printForward(head);
+
+    head = deleteAtPosition(head, 2);
+    printf("Hapus posisi 2       : ");
+    printForward(head);
+
+    printf("Traversal mundur     : ");
+    printBackward(head);
+
+    freeList(head);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Awal                 : 10 <-> 20 <-> 40 <-> NULL
+Insert 5 di awal     : 5 <-> 10 <-> 20 <-> 40 <-> NULL
+Insert 30 di posisi 4: 5 <-> 10 <-> 20 <-> 30 <-> 40 <-> NULL
+Traversal mundur     : 40 <-> 30 <-> 20 <-> 10 <-> 5 <-> NULL
+Hapus node pertama   : 10 <-> 20 <-> 30 <-> 40 <-> NULL
+Hapus node terakhir  : 10 <-> 20 <-> 30 <-> NULL
+Hapus posisi 2       : 10 <-> 30 <-> NULL
+Traversal mundur     : 30 <-> 10 <-> NULL
+```
+
+Function `freeList()` sama persis dengan Singly Linked List, karena untuk
+melepaskan memori kita cukup menelusuri list menggunakan `next`.
+
+---
+
+## Circular Linked List
+
+### Apa itu Circular Linked List?
+
+**Circular Linked List (CLL)** adalah linked list yang node terakhirnya
+**tidak menunjuk ke `NULL`**, melainkan kembali menunjuk ke **node pertama**.
+Akibatnya, node-node membentuk sebuah lingkaran.
+
+Pada materi ini, kita fokus pada **Singly Circular Linked List**, yaitu
+circular linked list yang setiap node-nya hanya memiliki pointer `next`.
+Struktur node-nya sama persis dengan Singly Linked List.
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+
+Ilustrasinya:
+
+```text
+     +------+------+     +------+------+     +------+------+
++--> |  10  | next | --> |  20  | next | --> |  30  | next | --+
+|    +------+------+     +------+------+     +------+------+   |
+|                                                              |
++--------------------------------------------------------------+
+```
+
+Karena tidak ada `NULL` di akhir list, dari node mana pun kita selalu bisa
+terus bergerak dan akhirnya kembali ke node awal.
+
+### Menyimpan Pointer `tail`
+
+Pada Circular Linked List, kita biasanya **menyimpan pointer ke node
+terakhir (`tail`)**, bukan ke node pertama.
+
+Alasannya, node pertama selalu bisa didapat melalui `tail->next`:
+
+```text
+                     tail
+                      |
+                      v
+ 10  ->  20  ->  30 --+
+  ^                   |
+  +-------------------+
+
+tail       = node terakhir (30)
+tail->next = node pertama  (10)
+```
+
+Dengan satu pointer `tail`, kita langsung memiliki akses ke node **pertama
+dan terakhir** sekaligus. Hal ini membuat insertion di awal maupun di akhir
+dapat dilakukan **tanpa traversal**.
+
+Kondisi khusus pada Circular Linked List:
+
+- `tail == NULL` berarti list masih kosong.
+- `tail->next == tail` berarti list hanya memiliki **satu node** yang
+  menunjuk ke dirinya sendiri.
+
+---
+
+### Traversal pada Circular Linked List
+
+Pada Singly Linked List, traversal berhenti saat pointer bernilai `NULL`.
+Pada Circular Linked List, **tidak ada `NULL`**, sehingga traversal berhenti
+ketika pointer **kembali ke node awal**.
+
+Untuk itu kita menggunakan `do-while`:
+
+```c
+void printList(struct Node *tail) {
+    if (tail == NULL) {
+        printf("List kosong\n");
+        return;
+    }
+
+    struct Node *current = tail->next;      // mulai dari node pertama
+    do {
+        printf("%d -> ", current->data);
+        current = current->next;
+    } while (current != tail->next);        // berhenti saat kembali ke awal
+
+    printf("(kembali ke %d)\n", tail->next->data);
+}
+```
+
+Mengapa `do-while`, bukan `while`?
+
+Pada awal traversal, `current` sudah sama dengan `tail->next`. Jika memakai
+`while (current != tail->next)`, kondisinya langsung salah dan loop tidak
+pernah berjalan. Dengan `do-while`, isi loop dijalankan **minimal satu kali**
+sebelum kondisi diperiksa.
+
+:::warning
+Jangan memakai kondisi `while (current != NULL)` pada Circular Linked List.
+Karena tidak ada node yang menunjuk ke `NULL`, loop tersebut akan berjalan
+**selamanya** (*infinite loop*).
+:::
+
+---
+
+### Insertion pada Circular Linked List
+
+Insertion di awal dan di akhir pada Circular Linked List ternyata hampir
+identik. Pada kedua kasus, node baru disisipkan **di antara `tail` dan node
+pertama**.
+
+```text
+Sebelum:   tail(30) ---> 10 -> 20 -> 30
+Sesudah:   tail(30) ---> 5 -> 10 -> 20 -> 30      (5 disisipkan setelah tail)
+```
+
+Perbedaannya hanya pada **siapa yang menjadi `tail`** setelahnya.
+
+#### Inserting at the Beginning
+
+Node baru disisipkan setelah `tail`. `tail` **tidak berubah**, sehingga
+node baru menjadi node pertama.
+
+```c
+struct Node *insertAtBeginning(struct Node *tail, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return tail;
+    }
+
+    if (tail == NULL) {
+        newNode->next = newNode;    // satu node menunjuk ke dirinya sendiri
+        return newNode;
+    }
+
+    newNode->next = tail->next;     // node baru -> node pertama lama
+    tail->next = newNode;           // tail -> node baru
+    return tail;                    // tail tetap
+}
+```
+
+#### Inserting at the End
+
+Langkah penyisipannya sama, tetapi node baru dikembalikan sebagai `tail`
+yang baru, sehingga node baru menjadi node terakhir.
+
+```c
+struct Node *insertAtEnd(struct Node *tail, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return tail;
+    }
+
+    if (tail == NULL) {
+        newNode->next = newNode;
+        return newNode;
+    }
+
+    newNode->next = tail->next;
+    tail->next = newNode;
+    return newNode;                 // node baru menjadi tail
+}
+```
+
+Kedua function mengembalikan `tail`, sehingga pemanggilannya ditulis:
+
+```c
+tail = insertAtBeginning(tail, 5);
+tail = insertAtEnd(tail, 40);
+```
+
+---
+
+### Deletion pada Circular Linked List
+
+#### Deletion at the Beginning
+
+Node pertama adalah `tail->next`. Untuk menghapusnya, `tail` cukup
+diarahkan ke node kedua.
+
+```c
+struct Node *deleteFirstNode(struct Node *tail) {
+    if (tail == NULL) {
+        return NULL;
+    }
+
+    struct Node *head = tail->next;
+    if (head == tail) {             // hanya ada satu node
+        free(head);
+        return NULL;
+    }
+
+    tail->next = head->next;        // tail melompati node pertama
+    free(head);
+    return tail;
+}
+```
+
+#### Deletion at the End
+
+Untuk menghapus `tail`, kita perlu menemukan node **sebelum** `tail`, karena
+node tersebut akan menjadi `tail` yang baru. Pada Singly Circular Linked List,
+hal ini membutuhkan traversal.
+
+```c
+struct Node *deleteLastNode(struct Node *tail) {
+    if (tail == NULL) {
+        return NULL;
+    }
+    if (tail->next == tail) {       // hanya ada satu node
+        free(tail);
+        return NULL;
+    }
+
+    struct Node *current = tail->next;
+    while (current->next != tail) {
+        current = current->next;    // cari node sebelum tail
+    }
+
+    current->next = tail->next;     // node tersebut menunjuk ke node pertama
+    free(tail);
+    return current;                 // node tersebut menjadi tail baru
+}
+```
+
+---
+
+### Melepaskan Memori Circular Linked List
+
+Jika `freeList()` dari Singly Linked List langsung dipakai, loop tidak akan
+pernah bertemu `NULL`. Trik sederhananya: **putuskan lingkarannya terlebih
+dahulu**, sehingga list berubah menjadi Singly Linked List biasa.
+
+```c
+void freeList(struct Node *tail) {
+    if (tail == NULL) {
+        return;
+    }
+
+    struct Node *current = tail->next;
+    tail->next = NULL;              // putuskan lingkaran
+
+    while (current != NULL) {
+        struct Node *temp = current;
+        current = current->next;
+        free(temp);
+    }
+}
+```
+
+---
+
+### Contoh Program Lengkap Circular Linked List
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        return NULL;
+    }
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+
+struct Node *insertAtBeginning(struct Node *tail, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return tail;
+    }
+
+    if (tail == NULL) {
+        newNode->next = newNode;
+        return newNode;
+    }
+
+    newNode->next = tail->next;
+    tail->next = newNode;
+    return tail;
+}
+
+struct Node *insertAtEnd(struct Node *tail, int data) {
+    struct Node *newNode = createNode(data);
+    if (newNode == NULL) {
+        return tail;
+    }
+
+    if (tail == NULL) {
+        newNode->next = newNode;
+        return newNode;
+    }
+
+    newNode->next = tail->next;
+    tail->next = newNode;
+    return newNode;
+}
+
+struct Node *deleteFirstNode(struct Node *tail) {
+    if (tail == NULL) {
+        return NULL;
+    }
+
+    struct Node *head = tail->next;
+    if (head == tail) {
+        free(head);
+        return NULL;
+    }
+
+    tail->next = head->next;
+    free(head);
+    return tail;
+}
+
+struct Node *deleteLastNode(struct Node *tail) {
+    if (tail == NULL) {
+        return NULL;
+    }
+    if (tail->next == tail) {
+        free(tail);
+        return NULL;
+    }
+
+    struct Node *current = tail->next;
+    while (current->next != tail) {
+        current = current->next;
+    }
+
+    current->next = tail->next;
+    free(tail);
+    return current;
+}
+
+void printList(struct Node *tail) {
+    if (tail == NULL) {
+        printf("List kosong\n");
+        return;
+    }
+
+    struct Node *current = tail->next;
+    do {
+        printf("%d -> ", current->data);
+        current = current->next;
+    } while (current != tail->next);
+
+    printf("(kembali ke %d)\n", tail->next->data);
+}
+
+void freeList(struct Node *tail) {
+    if (tail == NULL) {
+        return;
+    }
+
+    struct Node *current = tail->next;
+    tail->next = NULL;
+
+    while (current != NULL) {
+        struct Node *temp = current;
+        current = current->next;
+        free(temp);
+    }
+}
+
+int main() {
+    struct Node *tail = NULL;
+
+    tail = insertAtEnd(tail, 10);
+    tail = insertAtEnd(tail, 20);
+    tail = insertAtEnd(tail, 30);
+    printf("Awal                : ");
+    printList(tail);
+
+    tail = insertAtBeginning(tail, 5);
+    printf("Insert 5 di awal    : ");
+    printList(tail);
+
+    tail = deleteFirstNode(tail);
+    printf("Hapus node pertama  : ");
+    printList(tail);
+
+    tail = deleteLastNode(tail);
+    printf("Hapus node terakhir : ");
+    printList(tail);
+
+    freeList(tail);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Awal                : 10 -> 20 -> 30 -> (kembali ke 10)
+Insert 5 di awal    : 5 -> 10 -> 20 -> 30 -> (kembali ke 5)
+Hapus node pertama  : 10 -> 20 -> 30 -> (kembali ke 10)
+Hapus node terakhir : 10 -> 20 -> (kembali ke 10)
+```
+
+---
+
+### Contoh Penggunaan: Giliran Pemain
+
+Circular Linked List cocok untuk data yang **berputar terus-menerus**,
+misalnya giliran pemain dalam sebuah permainan. Setelah pemain terakhir,
+giliran otomatis kembali ke pemain pertama tanpa perlu pengecekan tambahan.
+
+Dengan menggunakan `createNode()`, `insertAtEnd()`, dan `freeList()` dari
+program sebelumnya, kita cukup menambahkan function berikut:
+
+```c
+void printTurns(struct Node *tail, int turns) {
+    if (tail == NULL) {
+        return;
+    }
+
+    struct Node *current = tail->next;
+    for (int i = 1; i <= turns; i++) {
+        printf("Giliran %d: Pemain %d\n", i, current->data);
+        current = current->next;    // otomatis kembali ke awal setelah node terakhir
+    }
+}
+
+int main() {
+    struct Node *tail = NULL;
+
+    for (int i = 1; i <= 3; i++) {
+        tail = insertAtEnd(tail, i);
+    }
+
+    printTurns(tail, 7);
+
+    freeList(tail);
+    return 0;
+}
+```
+
+**Output di terminal:**
+
+```text
+Giliran 1: Pemain 1
+Giliran 2: Pemain 2
+Giliran 3: Pemain 3
+Giliran 4: Pemain 1
+Giliran 5: Pemain 2
+Giliran 6: Pemain 3
+Giliran 7: Pemain 1
+```
+
+Perhatikan bahwa loop di `printTurns()` berjalan 7 kali walaupun hanya ada
+3 node. Hal ini aman karena `current->next` tidak pernah bernilai `NULL`.
+
+---
+
+### Doubly Circular Linked List
+
+Konsep Doubly dan Circular dapat digabungkan menjadi **Doubly Circular Linked
+List**. Setiap node memiliki `prev` dan `next`, kemudian:
+
+- `next` milik node terakhir menunjuk ke node pertama.
+- `prev` milik node pertama menunjuk ke node terakhir.
+
+```text
+ +----> 10 <-> 20 <-> 30 <----+
+ |                            |
+ +----------------------------+
+   (dua arah: 30 -> 10 lewat next, 10 -> 30 lewat prev)
+```
+
+Struktur ini dapat ditelusuri maju maupun mundur secara berputar. Operasinya
+merupakan gabungan dari kedua konsep yang sudah dipelajari, sehingga tidak
+dibahas lebih detail pada materi ini.
+
+---
+
+## Perbandingan Jenis Linked List
+
+| Aspek | Singly | Doubly | Circular (Singly) |
+| --- | --- | --- | --- |
+| Pointer per node | 1 (`next`) | 2 (`prev`, `next`) | 1 (`next`) |
+| Arah traversal | Maju | Maju dan mundur | Maju, berputar |
+| Penanda akhir list | `next == NULL` | `next == NULL` | Kembali ke node pertama |
+| Pointer yang disimpan | `head` | `head` (opsional `tail`) | `tail` |
+| Kondisi berhenti traversal | `current != NULL` | `current != NULL` | Kembali ke `tail->next` |
+| Hapus node yang sudah ditemukan | Perlu node sebelumnya | Bisa langsung lewat `prev` | Perlu node sebelumnya |
+| Penggunaan memori | Paling kecil | Lebih besar | Sama dengan Singly |
+| Contoh penggunaan | Daftar data sederhana | Tombol back/forward browser, undo/redo | Giliran pemain, playlist berulang |
+
+---
+
+## Common Mistakes
+
+### 1. Lupa Memperbarui `prev` pada Doubly Linked List
+
+Contoh insertion di awal yang salah:
+
+```c
+newNode->next = head;
+return newNode;         // head->prev masih NULL!
+```
+
+Traversal maju tetap benar, tetapi traversal mundur akan berhenti di tengah.
+Perbaikannya:
+
+```c
+newNode->next = head;
+if (head != NULL) {
+    head->prev = newNode;
+}
+return newNode;
+```
+
+### 2. Urutan Pointer Salah Saat Insertion di Tengah
+
+```c
+current->next = newNode;          // SALAH: dilakukan pertama
+newNode->next = current->next;    // sekarang newNode menunjuk ke dirinya sendiri
+```
+
+Simpan dulu node sesudah `current` ke `newNode->next`, baru ubah
+`current->next` di langkah terakhir.
+
+### 3. Mengakses `current->next->prev` Tanpa Cek `NULL`
+
+Jika `current` adalah node terakhir, `current->next` bernilai `NULL` dan
+`current->next->prev` akan menyebabkan program crash. Selalu periksa:
+
+```c
+if (current->next != NULL) {
+    current->next->prev = newNode;
+}
+```
+
+### 4. Memakai `while (current != NULL)` pada Circular Linked List
+
+Karena tidak ada `NULL`, loop tidak pernah berhenti. Gunakan `do-while` dengan
+kondisi kembali ke node awal:
+
+```c
+do {
+    current = current->next;
+} while (current != tail->next);
+```
+
+### 5. Lupa Kasus Satu Node pada Circular Linked List
+
+Node pertama yang dimasukkan ke list kosong harus menunjuk ke **dirinya
+sendiri**:
+
+```c
+newNode->next = newNode;
+```
+
+Saat menghapus, kasus `tail->next == tail` juga harus ditangani terpisah
+agar `tail` menjadi `NULL`.
+
+### 6. Melepaskan Memori Circular Linked List Tanpa Memutus Lingkaran
+
+`freeList()` versi Singly Linked List akan terus berputar dan mencoba
+`free()` node yang sudah dilepaskan. Putuskan lingkaran terlebih dahulu
+dengan `tail->next = NULL`.
+
+---
+
+## Best Practices
+
+- Pada Doubly Linked List, biasakan memeriksa **dua arah** setiap kali
+  mengubah pointer: apakah `next` sudah benar, dan apakah `prev` juga sudah
+  benar?
+- Uji Doubly Linked List dengan **traversal maju dan mundur**. Jika hasil
+  keduanya tidak saling berkebalikan, ada pointer `prev` yang salah.
+- Pada Circular Linked List, simpan `tail` dan dapatkan node pertama melalui
+  `tail->next`.
+- Selalu tangani tiga kondisi: list **kosong**, list dengan **satu node**,
+  dan list dengan **banyak node**.
+- Gambarkan node dan pointer di kertas sebelum menulis kode insertion atau
+  deletion.
+
+---
+
+## Practice
+
+### Practice 1 — Traversal Dua Arah
+
+Buatlah Doubly Linked List berisi `10`, `20`, dan `30` menggunakan
+`insertAtEnd()`. Tampilkan isinya secara maju dan mundur.
+
+Output yang diharapkan:
+
+```text
+10 <-> 20 <-> 30 <-> NULL
+30 <-> 20 <-> 10 <-> NULL
+```
+
+### Practice 2 — Insertion dan Deletion pada Doubly Linked List
+
+Buatlah Doubly Linked List berisi `10`, `20`, `30`, dan `40`. Kemudian:
+
+1. Sisipkan `25` pada posisi ke-3.
+2. Hapus node pada posisi ke-1.
+3. Tampilkan isinya secara maju dan mundur.
+
+Output yang diharapkan:
+
+```text
+20 <-> 25 <-> 30 <-> 40 <-> NULL
+40 <-> 30 <-> 25 <-> 20 <-> NULL
+```
+
+### Practice 3 — Operasi Dasar Circular Linked List
+
+Buatlah Circular Linked List berisi `1`, `2`, `3`, dan `4` menggunakan
+`insertAtEnd()`, lalu tampilkan. Setelah itu, hapus node pertama dan tambahkan
+`5` di akhir, lalu tampilkan kembali.
+
+Output yang diharapkan:
+
+```text
+1 -> 2 -> 3 -> 4 -> (kembali ke 1)
+2 -> 3 -> 4 -> 5 -> (kembali ke 2)
+```
+
+### Practice 4 — Menghitung Node dan Giliran
+
+Buatlah Circular Linked List berisi pemain `1` sampai `4`. Kemudian buat
+function `countNodes()` yang menghitung jumlah node menggunakan `do-while`.
+Tampilkan jumlah pemain, lalu tampilkan 6 giliran menggunakan `printTurns()`.
+
+Output yang diharapkan:
+
+```text
+Jumlah pemain: 4
+Giliran 1: Pemain 1
+Giliran 2: Pemain 2
+Giliran 3: Pemain 3
+Giliran 4: Pemain 4
+Giliran 5: Pemain 1
+Giliran 6: Pemain 2
+```
+
+**Petunjuk:** `countNodes()` mirip dengan `printList()`, tetapi isi loop-nya
+menambah penghitung, bukan mencetak data. Jangan lupa mengembalikan `0` jika
+`tail == NULL`.
+
+---
+
+## Ringkasan
+
+```text
+Doubly Linked List
+→ Setiap node memiliki prev dan next.
+→ Dapat ditelusuri maju dan mundur.
+→ Node dapat dihapus tanpa pointer previous tambahan.
+→ Setiap insertion dan deletion harus memperbarui dua arah pointer.
+
+Circular Linked List
+→ Node terakhir menunjuk kembali ke node pertama, tidak ada NULL.
+→ Simpan pointer tail; node pertama adalah tail->next.
+→ Insertion di awal dan di akhir tidak memerlukan traversal.
+→ Traversal memakai do-while dan berhenti saat kembali ke node awal.
+→ Putuskan lingkaran sebelum melepaskan seluruh memori.
+```
+
+Dengan memahami Singly, Doubly, dan Circular Linked List, kalian dapat memilih
+bentuk linked list yang paling sesuai dengan kebutuhan program.

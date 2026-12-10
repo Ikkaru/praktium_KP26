@@ -1,0 +1,897 @@
+---
+sidebar_position: 1
+description: "Pengenalan recursion, base case, call stack, dan penerapannya dalam bahasa C"
+---
+
+# Recursion
+
+Pada materi sebelumnya, kita telah mempelajari function dan linked list.
+Selama ini, setiap function yang kita buat dipanggil dari `main()` atau dari
+function lain.
+
+Pada pertemuan ini, kita akan mempelajari kemungkinan lain: sebuah function
+yang **memanggil dirinya sendiri**. Teknik ini disebut **recursion**.
+
+Recursion berguna untuk masalah yang dapat dipecah menjadi versi yang lebih
+kecil dari masalah yang sama, misalnya menghitung faktorial, menelusuri
+struktur data seperti linked list dan tree, serta berbagai algoritma
+pencarian dan pengurutan.
+
+:::info
+Materi ini menggunakan konsep function, parameter, `return`, array, dan
+pointer yang sudah dipelajari sebelumnya. Pastikan kalian sudah memahami
+materi tersebut terlebih dahulu.
+:::
+
+---
+
+## Tujuan Praktikum
+
+Setelah menyelesaikan praktikum ini, kalian diharapkan mampu:
+
+- Menjelaskan pengertian recursion.
+- Mengidentifikasi **base case** dan **recursive case**.
+- Menjelaskan cara kerja **call stack** pada pemanggilan rekursif.
+- Menulis function rekursif sederhana, seperti faktorial, penjumlahan, dan
+  pangkat.
+- Menerapkan recursion pada array, string, dan linked list.
+- Membandingkan recursion dengan iterasi (loop).
+- Mengenali penyebab **stack overflow** dan kesalahan umum pada recursion.
+
+---
+
+## Apa itu Recursion?
+
+**Recursion** adalah teknik pemrograman ketika sebuah function memanggil
+dirinya sendiri untuk menyelesaikan masalah yang lebih kecil, sampai masalah
+tersebut cukup sederhana untuk dijawab langsung.
+
+Sebagai analogi, bayangkan kalian mengantre dan ingin tahu kalian berada di
+urutan ke berapa. Kalian bertanya kepada orang di depan, "Kamu urutan
+berapa?". Orang tersebut bertanya kepada orang di depannya, dan seterusnya
+sampai pertanyaan tiba di orang paling depan yang langsung menjawab, "Saya
+urutan pertama." Jawaban itu kemudian diteruskan ke belakang, masing-masing
+ditambah satu, sampai tiba di kalian.
+
+Pola tersebut memiliki dua bagian penting:
+
+1. Ada **kasus paling sederhana** yang dapat dijawab langsung (orang paling
+   depan).
+2. Kasus lain dijawab dengan **memanfaatkan jawaban dari kasus yang lebih
+   kecil** (jawaban orang di depan ditambah satu).
+
+### Contoh Pertama: Countdown
+
+Perhatikan program berikut:
+
+```c
+#include <stdio.h>
+
+void countdown(int n) {
+    if (n == 0) {
+        printf("Selesai!\n");
+        return;
+    }
+
+    printf("%d\n", n);
+    countdown(n - 1);
+}
+
+int main(void) {
+    countdown(3);
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+3
+2
+1
+Selesai!
+```
+
+Function `countdown()` memanggil dirinya sendiri dengan nilai `n - 1`.
+Setiap pemanggilan membuat masalah menjadi lebih kecil, sampai `n` bernilai
+`0` dan pemanggilan berhenti.
+
+---
+
+## Komponen Recursion
+
+Setiap function rekursif yang benar memiliki dua komponen.
+
+| Komponen | Penjelasan |
+| :--- | :--- |
+| **Base case** | Kondisi paling sederhana yang dijawab langsung **tanpa** memanggil dirinya lagi. Base case menghentikan recursion. |
+| **Recursive case** | Bagian yang memanggil dirinya sendiri dengan masalah yang **lebih kecil**, yaitu mendekati base case. |
+
+Kerangka umumnya:
+
+```c
+tipe_data nama_function(parameter) {
+    if (kondisi_base_case) {
+        return nilai_langsung;          // base case
+    }
+
+    return ... nama_function(masalah_lebih_kecil) ...;   // recursive case
+}
+```
+
+Pada `countdown()` di atas:
+
+- Base case: `n == 0`, tampilkan "Selesai!" lalu berhenti.
+- Recursive case: tampilkan `n`, lalu panggil `countdown(n - 1)`.
+
+:::warning
+Tanpa base case, function akan terus memanggil dirinya sendiri tanpa henti
+sampai memori habis. Kondisi ini disebut **stack overflow**. Selain itu,
+setiap pemanggilan rekursif **harus bergerak mendekati base case**.
+:::
+
+---
+
+## Call Stack
+
+Agar recursion tidak terasa seperti "sihir", kita perlu memahami apa yang
+terjadi di memori.
+
+Setiap kali sebuah function dipanggil, komputer membuat satu **stack frame**
+yang menyimpan parameter, variabel lokal, dan alamat untuk kembali setelah
+function selesai. Stack frame tersebut ditumpuk pada area memori yang
+disebut **call stack**.
+
+Pada recursion, setiap pemanggilan membuat stack frame **baru** dengan salinan
+parameternya sendiri. Frame tersebut dilepas ketika function selesai
+(`return`), dan eksekusi kembali ke frame di bawahnya.
+
+### Menelusuri `countdown(3)`
+
+Fase pertama adalah **menumpuk** pemanggilan:
+
+```text
+countdown(3)  cetak 3, lalu memanggil countdown(2)
+  countdown(2)  cetak 2, lalu memanggil countdown(1)
+    countdown(1)  cetak 1, lalu memanggil countdown(0)
+      countdown(0)  base case → cetak "Selesai!" → return
+```
+
+Kondisi call stack pada titik terdalam:
+
+```text
+        +-----------------+
+        | countdown(0)    |  <-- frame teratas, sedang berjalan
+        +-----------------+
+        | countdown(1)    |
+        +-----------------+
+        | countdown(2)    |
+        +-----------------+
+        | countdown(3)    |
+        +-----------------+
+        | main()          |
+        +-----------------+
+```
+
+Fase kedua adalah **melepas** pemanggilan satu per satu dari atas: `countdown(0)`
+selesai, kembali ke `countdown(1)`, lalu `countdown(2)`, `countdown(3)`, dan
+akhirnya `main()`.
+
+### Urutan Eksekusi: Sebelum dan Sesudah Pemanggilan
+
+Posisi suatu instruksi terhadap pemanggilan rekursif menentukan urutan
+output. Bandingkan dua versi berikut.
+
+```c
+#include <stdio.h>
+
+void printBefore(int n) {
+    if (n == 0) {
+        return;
+    }
+
+    printf("%d ", n);      // dicetak SEBELUM pemanggilan rekursif
+    printBefore(n - 1);
+}
+
+void printAfter(int n) {
+    if (n == 0) {
+        return;
+    }
+
+    printAfter(n - 1);
+    printf("%d ", n);      // dicetak SETELAH pemanggilan rekursif
+}
+
+int main(void) {
+    printBefore(3);
+    printf("\n");
+
+    printAfter(3);
+    printf("\n");
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+3 2 1
+1 2 3
+```
+
+Pada `printAfter()`, `printf()` baru dijalankan ketika pemanggilan di
+atasnya sudah selesai, yaitu saat stack dilepas. Karena itu, angka tercetak
+dari yang terkecil ke terbesar.
+
+---
+
+## Contoh-Contoh Recursion
+
+### 1. Faktorial
+
+Faktorial dari `n` ditulis `n!` dan didefinisikan sebagai:
+
+```text
+n! = n × (n - 1) × (n - 2) × ... × 1
+0! = 1
+```
+
+Perhatikan bahwa `n!` dapat ditulis ulang menggunakan faktorial yang lebih
+kecil:
+
+```text
+n! = n × (n - 1)!
+```
+
+Dari definisi tersebut, kita dapat menentukan komponennya:
+
+- Base case: `0! = 1`.
+- Recursive case: `n! = n × (n - 1)!`.
+
+```c
+#include <stdio.h>
+
+int factorial(int n) {
+    if (n == 0) {
+        return 1;                       // base case
+    }
+
+    return n * factorial(n - 1);        // recursive case
+}
+
+int main(void) {
+    printf("5! = %d\n", factorial(5));
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+5! = 120
+```
+
+Penelusuran `factorial(3)`:
+
+```text
+factorial(3) = 3 * factorial(2)
+             = 3 * (2 * factorial(1))
+             = 3 * (2 * (1 * factorial(0)))
+             = 3 * (2 * (1 * 1))
+             = 3 * (2 * 1)
+             = 3 * 2
+             = 6
+```
+
+Perhatikan bahwa perkalian baru dilakukan **setelah** pemanggilan di
+dalamnya mengembalikan nilai. Selama menunggu, setiap frame menyimpan
+nilai `n`-nya sendiri.
+
+:::info
+Tipe `int` hanya mampu menampung faktorial sampai `12!` pada sistem 32-bit.
+Untuk nilai yang lebih besar, gunakan `long long` atau `unsigned long long`.
+:::
+
+### 2. Penjumlahan 1 sampai n
+
+Jumlah bilangan `1` sampai `n` dapat ditulis sebagai:
+
+```text
+sum(n) = n + sum(n - 1)
+sum(0) = 0
+```
+
+```c
+int sum(int n) {
+    if (n == 0) {
+        return 0;                       // base case
+    }
+
+    return n + sum(n - 1);              // recursive case
+}
+```
+
+Pemanggilan `sum(4)` menghasilkan `4 + 3 + 2 + 1 + 0 = 10`.
+
+### 3. Pangkat
+
+Menghitung `base` pangkat `exp` dapat dipecah menjadi:
+
+```text
+power(base, exp) = base × power(base, exp - 1)
+power(base, 0)   = 1
+```
+
+```c
+int power(int base, int exp) {
+    if (exp == 0) {
+        return 1;                       // base case
+    }
+
+    return base * power(base, exp - 1); // recursive case
+}
+```
+
+Pemanggilan `power(2, 5)` menghasilkan `32`.
+
+### 4. Bilangan Fibonacci
+
+Deret Fibonacci dimulai dari `0` dan `1`, kemudian setiap bilangan adalah
+jumlah dua bilangan sebelumnya:
+
+```text
+0, 1, 1, 2, 3, 5, 8, 13, 21, ...
+```
+
+Definisinya:
+
+```text
+fib(0) = 0
+fib(1) = 1
+fib(n) = fib(n - 1) + fib(n - 2)
+```
+
+Pada contoh ini terdapat **dua base case** dan **dua pemanggilan rekursif**.
+
+```c
+#include <stdio.h>
+
+int fib(int n) {
+    if (n == 0) {
+        return 0;                       // base case 1
+    }
+    if (n == 1) {
+        return 1;                       // base case 2
+    }
+
+    return fib(n - 1) + fib(n - 2);     // recursive case
+}
+
+int main(void) {
+    for (int i = 0; i < 8; i++) {
+        printf("%d ", fib(i));
+    }
+    printf("\n");
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+0 1 1 2 3 5 8 13
+```
+
+Pemanggilan `fib(4)` membentuk **pohon pemanggilan** seperti berikut:
+
+```text
+                    fib(4)
+                  /        \
+             fib(3)        fib(2)
+            /     \        /    \
+       fib(2)   fib(1) fib(1)  fib(0)
+       /    \
+  fib(1)  fib(0)
+```
+
+Perhatikan bahwa `fib(2)` dihitung dua kali dan `fib(1)` dihitung tiga kali.
+Semakin besar `n`, semakin banyak perhitungan yang berulang, sehingga
+jumlah pemanggilan bertambah secara **eksponensial**. Menghitung `fib(40)`
+dengan cara ini sudah terasa lambat.
+
+:::info
+Fibonacci adalah contoh bahwa recursion yang **benar** belum tentu
+**efisien**. Masalah ini dapat diselesaikan dengan teknik *memoization*
+atau dengan iterasi, yang akan kalian temui pada mata kuliah lanjutan.
+:::
+
+### 5. Mencetak String Terbalik
+
+Recursion juga dapat dipakai untuk memproses string karakter demi karakter.
+String berakhir pada karakter `'\0'`, sehingga karakter tersebut cocok
+dijadikan base case.
+
+```c
+#include <stdio.h>
+
+void printReverse(const char *s) {
+    if (*s == '\0') {
+        return;                         // base case: string habis
+    }
+
+    printReverse(s + 1);                // proses sisa string dulu
+    printf("%c", *s);                   // cetak karakter pertama terakhir
+}
+
+int main(void) {
+    printReverse("praktikum");
+    printf("\n");
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+mukitkarp
+```
+
+`s + 1` menggeser pointer satu karakter ke depan, sehingga setiap
+pemanggilan memproses string yang satu karakter lebih pendek.
+
+---
+
+## Recursion pada Array
+
+Array dapat diproses secara rekursif dengan membawa **indeks** atau
+**ukuran** yang terus dikurangi.
+
+### Menjumlahkan Elemen Array
+
+Jumlah seluruh elemen array dapat dipandang sebagai elemen pertama
+ditambah jumlah elemen sisanya.
+
+```c
+#include <stdio.h>
+
+int sumArray(int arr[], int size) {
+    if (size == 0) {
+        return 0;                               // base case: array kosong
+    }
+
+    return arr[size - 1] + sumArray(arr, size - 1);
+}
+
+int main(void) {
+    int data[] = {4, 8, 15, 16, 23, 42};
+    int size = sizeof(data) / sizeof(data[0]);
+
+    printf("Jumlah = %d\n", sumArray(data, size));
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+Jumlah = 108
+```
+
+Pada setiap pemanggilan, `size` dikurangi satu sehingga array yang
+diproses semakin pendek, sampai kosong.
+
+### Mencari Nilai Terbesar
+
+```c
+int maxArray(int arr[], int size) {
+    if (size == 1) {
+        return arr[0];                          // base case: satu elemen
+    }
+
+    int maxOfRest = maxArray(arr, size - 1);
+
+    if (arr[size - 1] > maxOfRest) {
+        return arr[size - 1];
+    }
+    return maxOfRest;
+}
+```
+
+Base case di sini adalah array dengan **satu elemen**, karena elemen
+tunggal pasti merupakan nilai terbesarnya. Menyimpan hasil pemanggilan
+rekursif ke variabel `maxOfRest` juga mencegah pemanggilan yang sama
+dilakukan dua kali.
+
+---
+
+## Recursion pada Linked List
+
+Linked List adalah struktur yang secara alami bersifat rekursif: sebuah list
+terdiri dari **satu node** diikuti oleh **list yang lebih pendek** (mulai
+dari `node->next`). List kosong (`NULL`) menjadi base case.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *createNode(int data) {
+    struct Node *node = malloc(sizeof(struct Node));
+    node->data = data;
+    node->next = NULL;
+    return node;
+}
+
+void printList(struct Node *head) {
+    if (head == NULL) {
+        printf("NULL\n");               // base case: list habis
+        return;
+    }
+
+    printf("%d -> ", head->data);
+    printList(head->next);              // recursive case
+}
+
+int countNodes(struct Node *head) {
+    if (head == NULL) {
+        return 0;                       // base case
+    }
+
+    return 1 + countNodes(head->next);
+}
+
+void printReverseList(struct Node *head) {
+    if (head == NULL) {
+        return;
+    }
+
+    printReverseList(head->next);       // pergi ke ujung dulu
+    printf("%d ", head->data);          // cetak saat stack dilepas
+}
+
+void freeList(struct Node *head) {
+    if (head == NULL) {
+        return;
+    }
+
+    freeList(head->next);               // bebaskan sisa list dulu
+    free(head);
+}
+
+int main(void) {
+    struct Node *head = createNode(10);
+    head->next = createNode(20);
+    head->next->next = createNode(30);
+
+    printList(head);
+    printf("Jumlah node: %d\n", countNodes(head));
+
+    printf("Terbalik: ");
+    printReverseList(head);
+    printf("\n");
+
+    freeList(head);
+
+    return 0;
+}
+```
+
+Output:
+
+```text
+10 -> 20 -> 30 -> NULL
+Jumlah node: 3
+Terbalik: 30 20 10
+```
+
+`printReverseList()` menunjukkan kekuatan recursion: mencetak list secara
+terbalik pada Singly Linked List tanpa pointer `prev`, hanya dengan
+memanfaatkan call stack.
+
+:::warning
+Pada `freeList()`, `free(head)` dipanggil **setelah** `freeList(head->next)`.
+Jika urutannya dibalik, `head->next` dibaca dari memori yang sudah dibebaskan.
+:::
+
+---
+
+## Recursion vs Iterasi
+
+Setiap masalah rekursif pada dasarnya dapat ditulis ulang menggunakan loop,
+dan sebaliknya. Berikut `factorial()` versi iteratif:
+
+```c
+int factorialLoop(int n) {
+    int result = 1;
+
+    for (int i = 2; i <= n; i++) {
+        result *= i;
+    }
+
+    return result;
+}
+```
+
+| Aspek | Recursion | Iterasi (Loop) |
+| --- | --- | --- |
+| Mekanisme perulangan | Function memanggil dirinya sendiri | `for`, `while`, `do-while` |
+| Penghentian | Base case | Kondisi loop |
+| Penggunaan memori | Setiap pemanggilan menambah stack frame | Konstan, tidak menambah stack |
+| Kecepatan | Sedikit lebih lambat karena overhead pemanggilan | Umumnya lebih cepat |
+| Risiko | Stack overflow jika terlalu dalam | Infinite loop jika kondisi salah |
+| Kesesuaian | Struktur bersifat rekursif: tree, linked list, divide and conquer | Perulangan sederhana dengan jumlah langkah jelas |
+| Keterbacaan | Ringkas untuk masalah yang berbentuk rekursif | Ringkas untuk perulangan sederhana |
+
+Gunakan recursion ketika masalahnya **secara alami** terbagi menjadi
+submasalah yang serupa. Gunakan loop ketika perulangannya sederhana.
+
+---
+
+## Tail Recursion
+
+Pada `factorial()` sebelumnya, setelah `factorial(n - 1)` kembali, masih ada
+pekerjaan tersisa, yaitu mengalikan hasilnya dengan `n`. Jika pemanggilan
+rekursif adalah **hal terakhir** yang dilakukan function, bentuk tersebut
+disebut **tail recursion**.
+
+Biasanya tail recursion dibuat dengan menambah parameter **akumulator** yang
+membawa hasil sementara:
+
+```c
+int factorialTail(int n, int acc) {
+    if (n == 0) {
+        return acc;                             // hasil sudah terkumpul
+    }
+
+    return factorialTail(n - 1, acc * n);       // pemanggilan adalah langkah terakhir
+}
+
+int main(void) {
+    printf("%d\n", factorialTail(5, 1));        // 120
+
+    return 0;
+}
+```
+
+Beberapa compiler dapat mengoptimalkan tail recursion sehingga tidak
+menambah stack frame, misalnya `gcc` dengan opsi `-O2`. Namun, standar C
+**tidak menjamin** optimasi ini, sehingga jangan mengandalkannya untuk
+recursion yang sangat dalam.
+
+---
+
+## Stack Overflow
+
+Call stack memiliki ukuran terbatas. Jika recursion terlalu dalam, stack
+akan penuh dan program berhenti secara paksa. Kondisi ini disebut
+**stack overflow**.
+
+Penyebab paling umum adalah **base case yang hilang** atau **tidak pernah
+tercapai**:
+
+```c
+int broken(int n) {
+    return n + broken(n - 1);       // tidak ada base case!
+}
+```
+
+Pemanggilan `broken(3)` akan terus memanggil `broken(2)`, `broken(1)`,
+`broken(0)`, `broken(-1)`, dan seterusnya sampai program crash dengan pesan
+seperti `Segmentation fault`.
+
+Stack overflow juga dapat terjadi pada function yang benar jika
+kedalamannya terlalu besar. Misalnya, `sum(1000000)` membutuhkan satu juta
+stack frame. Untuk kedalaman sebesar itu, gunakan loop.
+
+---
+
+## Common Mistakes
+
+### 1. Lupa Base Case
+
+```c
+int factorial(int n) {
+    return n * factorial(n - 1);    // tidak pernah berhenti
+}
+```
+
+Perbaikan: tambahkan `if (n == 0) return 1;` sebelum pemanggilan rekursif.
+
+### 2. Base Case Tidak Pernah Tercapai
+
+```c
+int factorial(int n) {
+    if (n == 0) {
+        return 1;
+    }
+    return n * factorial(n - 2);    // untuk n ganjil, n tidak pernah 0
+}
+```
+
+`factorial(5)` memanggil `factorial(3)`, `factorial(1)`, `factorial(-1)`,
+dan seterusnya, melompati `0`. Pastikan setiap langkah **benar-benar
+mendekati** base case. Menggunakan `n <= 0` pada base case juga membuat kode
+lebih aman terhadap input negatif.
+
+### 3. Tidak Mengembalikan Hasil Pemanggilan Rekursif
+
+```c
+int sum(int n) {
+    if (n == 0) {
+        return 0;
+    }
+    n + sum(n - 1);                 // hasilnya dibuang!
+}
+```
+
+Tanpa `return`, hasil pemanggilan tidak diteruskan ke pemanggil. Perbaikan:
+`return n + sum(n - 1);`.
+
+### 4. Menghitung Hal yang Sama Berulang Kali
+
+Pada `fib()`, `fib(2)` dihitung berkali-kali. Jika efisiensi penting dan
+`n` besar, gunakan iterasi atau simpan hasil sementara.
+
+### 5. Mengubah Variabel Global Tanpa Sadar
+
+Variabel global yang diubah di dalam function rekursif dipakai bersama oleh
+**semua** pemanggilan, sehingga hasilnya sulit ditebak. Lebih baik kirim
+nilai melalui parameter dan `return`.
+
+---
+
+## Best Practices
+
+- Tulis **base case terlebih dahulu**, baru recursive case.
+- Pastikan setiap pemanggilan rekursif membawa masalah yang **lebih kecil**.
+- Tuliskan definisi matematikanya terlebih dahulu, misalnya
+  `n! = n × (n - 1)!`. Kode akan mengikuti definisi tersebut.
+- Uji dengan input terkecil (`0`, `1`, list kosong, array satu elemen) sebelum
+  menguji input besar.
+- Telusuri contoh kecil secara manual di kertas dengan menggambar call stack.
+- Pilih iterasi jika kedalaman recursion bisa sangat besar.
+- Perhatikan **urutan** instruksi sebelum dan sesudah pemanggilan rekursif,
+  karena memengaruhi urutan output.
+
+---
+
+## Practice
+
+### Practice 1 — Jumlah Digit
+
+Buatlah function rekursif `sumDigits(int n)` yang menjumlahkan seluruh digit
+dari bilangan bulat positif `n`.
+
+Contoh: `sumDigits(1234)` menghasilkan `10`.
+
+**Petunjuk:** `n % 10` memberi digit terakhir, dan `n / 10` membuang digit
+terakhir. Base case terjadi ketika `n == 0`.
+
+### Practice 2 — Cetak Pola Bintang
+
+Buatlah function rekursif `printStars(int n)` yang mencetak `n` buah
+bintang dalam satu baris, tanpa menggunakan loop.
+
+Output untuk `printStars(5)`:
+
+```text
+*****
+```
+
+### Practice 3 — Palindrom
+
+Buatlah function rekursif `isPalindrome(const char *s, int left, int right)`
+yang mengembalikan `1` jika string adalah palindrom dan `0` jika bukan.
+
+Contoh:
+
+```text
+"katak"  → palindrom
+"kodok"  → palindrom
+"c"      → palindrom
+"halo"   → bukan palindrom
+```
+
+**Petunjuk:** bandingkan karakter pada `left` dan `right`. Jika berbeda,
+kembalikan `0`. Jika sama, periksa bagian dalamnya dengan `left + 1` dan
+`right - 1`. Base case terjadi ketika `left >= right`.
+
+### Practice 4 — Binary Search Rekursif
+
+Diberikan array terurut:
+
+```c
+int data[] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};
+```
+
+Buatlah function rekursif
+`binarySearch(int arr[], int low, int high, int target)` yang mengembalikan
+**indeks** `target`, atau `-1` jika tidak ditemukan.
+
+Output yang diharapkan untuk `target = 23` dan `target = 7`:
+
+```text
+Ditemukan di indeks 5
+Tidak ditemukan
+```
+
+**Petunjuk:** hitung `mid = (low + high) / 2`. Jika `arr[mid]` sama dengan
+`target`, selesai. Jika `target` lebih kecil, cari di setengah kiri
+(`low` sampai `mid - 1`); jika lebih besar, cari di setengah kanan
+(`mid + 1` sampai `high`). Base case tambahan: `low > high` berarti tidak
+ditemukan.
+
+### Practice 5 — Recursion pada Linked List
+
+Menggunakan struktur `Node` pada materi ini, buatlah function rekursif
+`sumList(struct Node *head)` yang mengembalikan jumlah seluruh `data` pada
+list, dan `findMax(struct Node *head)` yang mengembalikan nilai terbesar.
+
+Untuk list `10 -> 20 -> 30 -> NULL`:
+
+```text
+Jumlah: 60
+Terbesar: 30
+```
+
+### Practice 6 — Menara Hanoi
+
+Pada permainan Menara Hanoi terdapat tiga tiang (`A`, `B`, `C`) dan `n`
+cakram dengan ukuran berbeda yang awalnya tertumpuk di tiang `A`. Pindahkan
+seluruh cakram ke tiang `C` dengan aturan:
+
+- Hanya satu cakram yang boleh dipindahkan dalam satu langkah.
+- Cakram yang lebih besar tidak boleh diletakkan di atas cakram yang lebih
+  kecil.
+
+Buatlah function rekursif `hanoi(int n, char from, char to, char via)`
+yang mencetak langkah-langkahnya. Output untuk `n = 3`:
+
+```text
+Pindahkan cakram 1 dari A ke C
+Pindahkan cakram 2 dari A ke B
+Pindahkan cakram 1 dari C ke B
+Pindahkan cakram 3 dari A ke C
+Pindahkan cakram 1 dari B ke A
+Pindahkan cakram 2 dari B ke C
+Pindahkan cakram 1 dari A ke C
+```
+
+**Petunjuk:** untuk memindahkan `n` cakram dari `from` ke `to`:
+
+1. Pindahkan `n - 1` cakram dari `from` ke `via`.
+2. Pindahkan cakram terbesar dari `from` ke `to`.
+3. Pindahkan `n - 1` cakram dari `via` ke `to`.
+
+Base case: `n == 1`, cukup pindahkan satu cakram.
+
+---
+
+## Ringkasan
+
+```text
+Recursion
+→ Function yang memanggil dirinya sendiri untuk masalah yang lebih kecil.
+→ Base case: kondisi paling sederhana, dijawab langsung, menghentikan recursion.
+→ Recursive case: memanggil dirinya sendiri dengan masalah yang mendekati base case.
+→ Setiap pemanggilan membuat stack frame baru pada call stack.
+→ Instruksi sebelum pemanggilan rekursif berjalan saat stack menumpuk,
+  instruksi sesudahnya berjalan saat stack dilepas.
+→ Tanpa base case, atau jika base case tidak tercapai, terjadi stack overflow.
+→ Cocok untuk struktur rekursif seperti linked list dan tree.
+→ Iterasi lebih hemat memori; recursion sering lebih ringkas dan jelas.
+```
+
+Dengan memahami recursion, kalian siap mempelajari struktur data dan algoritma
+yang bergantung pada pola ini, seperti tree, searching, dan sorting.
